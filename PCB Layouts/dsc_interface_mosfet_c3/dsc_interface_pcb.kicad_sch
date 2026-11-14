@@ -2112,7 +2112,7 @@
 		)
 		(uuid "7ea94eff-388a-4d40-b861-711bb0894452")
 	)
-	(text "ESP32C3 supermini pins:\n  dscclockpin: \"6\"\n  dscreadpin: \"5\"\n  dscwritepin: \"5\"\n\nSeeed XIAO ESP32C3 pins:\n  dscclockpin: \"3\"\n  dscreadpin: \"2\"\n  dscwritepin: \"2\"\n\nESP32S3 supermini pins:\n  dscclockpin: \"44\"\n  dscreadpin: \"43\"\n  dscwritepin: \"43\"\n\nSeeed XIAO ESP32S3 pins:\n  dscclockpin: \"2\"\n  dscreadpin: \"1\"\n  dscwritepin: \"1\"\n\n"
+	(text "ESP32C3 supermini pins:\n  dscclockpin: \"5\"\n  dscreadpin: \"6\"\n  dscwritepin: \"6\"\n\nSeeed XIAO ESP32C3 pins:\n  dscclockpin: \"2\"\n  dscreadpin: \"3\"\n  dscwritepin: \"3\"\n\nESP32S3 supermini pins:\n  dscclockpin: \"43\"\n  dscreadpin: \"44\"\n  dscwritepin: \"44\"\n\nSeeed XIAO ESP32S3 pins:\n  dscclockpin: \"1\"\n  dscreadpin: \"2\"\n  dscwritepin: \"2\"\n\n"
 		(exclude_from_sim no)
 		(at 194.31 63.5 0)
 		(effects
@@ -2123,7 +2123,7 @@
 		)
 		(uuid "aa7ac835-653d-4a74-9c94-eb518faf49d4")
 	)
-	(text "YAML config: \n  #ESP32C3 supermini pin config\n  dscclockpin: \"6\"\n  dscreadpin: \"5\"\n  dscwritepin: \"5\"\n\nesp32: \n  variant: ESP32C3  \n  board: esp32-c3-devkitm-1\n\n"
+	(text "YAML config: \n  #ESP32C3 supermini pin config\n  dscclockpin: \"5\"\n  dscreadpin: \"6\"\n  dscwritepin: \"6\"\n\nesp32: \n  variant: ESP32C3  \n  board: esp32-c3-devkitm-1\n\n"
 		(exclude_from_sim no)
 		(at 82.296 97.282 0)
 		(effects
@@ -2572,7 +2572,7 @@
 			)
 		)
 	)
-	(global_label "CLOCK"
+	(global_label "RD{slash}RW"
 		(shape passive)
 		(at 137.16 72.39 180)
 		(fields_autoplaced yes)
@@ -2584,7 +2584,7 @@
 		)
 		(uuid "7de1d1f9-ef36-43bc-a298-69e99ea68472")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 129.1175 72.39 0)
+			(at 128.6942 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2691,7 +2691,7 @@
 			)
 		)
 	)
-	(global_label "RD{slash}RW"
+	(global_label "CLOCK"
 		(shape passive)
 		(at 137.16 68.58 180)
 		(fields_autoplaced yes)
@@ -2703,7 +2703,7 @@
 		)
 		(uuid "e0e5e121-ed72-4a17-a683-5027c88df7f9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 128.6942 68.58 0)
+			(at 129.1175 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2984,6 +2984,17 @@
 				)
 			)
 		)
+		(property "KiLib_Generator" "resistor/THT"
+			(at 101.6 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "6cedabf9-3afd-4849-b2dd-3c71a528aa9e")
 		)
@@ -3056,6 +3067,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 102.87 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "resistor/THT"
 			(at 102.87 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -3511,7 +3533,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_HandSolder"
 			(at 93.345 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -3524,7 +3546,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/70226/70226.pdf"
+		(property "Datasheet" ""
 			(at 95.25 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -3536,7 +3558,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.2A Id, 200V Vds, N-Channel MOSFET, 2.6V Logic Level, TO-92"
+		(property "Description" ""
 			(at 91.44 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -3752,7 +3774,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_HandSolder"
 			(at 93.345 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -3765,7 +3787,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/70226/70226.pdf"
+		(property "Datasheet" ""
 			(at 95.25 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -3777,7 +3799,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0.2A Id, 200V Vds, N-Channel MOSFET, 2.6V Logic Level, TO-92"
+		(property "Description" ""
 			(at 91.44 73.66 0)
 			(hide yes)
 			(show_name no)
