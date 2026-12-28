@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.6b ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.6c ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 import { LitElement, html, css } from "https://unpkg.com/lit-element@4.0.0/lit-element.js?module";
 
 class AlarmKeypadCard extends LitElement {
@@ -13,8 +13,8 @@ class AlarmKeypadCard extends LitElement {
   _troubleStyle="color: var(--sensoroff);";
   _acStyle="color: var(--sensoroff);";
   _dscKeypad=false;
-  _scheme="";
   _rendered=false;
+  _soundCount=0;
 
   render() {
     this._rendered=true;
@@ -142,6 +142,7 @@ class AlarmKeypadCard extends LitElement {
     return {
         _config: Object,
         _title: String,
+        _scheme: String,
         _kpdline1: {
           type: Object,
         },
@@ -212,7 +213,7 @@ class AlarmKeypadCard extends LitElement {
       this._key_9=(config.key_9 != null)?config.key_9:"9"; 
       this._key_star=(config.key_star != null)?config.key_star:"*";
       this._key_pound=(config.key_pound != null)?config.key_pound:"#";
-      this._text_0=(config.text_0 != null)?config.text_0:"&nbsp;";
+      this._text_0=(config.text_0 != null)?config.text_0:"\u00a0";
       this._text_1=(config.text_1 != null)?config.text_1:"BYPASS";
       this._text_2=(config.text_2 != null)?config.text_2:"SERV";
       this._text_3=(config.text_3 != null)?config.text_3:"ALARMS";
@@ -252,34 +253,48 @@ class AlarmKeypadCard extends LitElement {
 
 
 
-    beepChanged() {
+  // Runs on every Home Assistant update, so sounds only change when the number of beeps does.
+  beepChanged() {
+    // "unavailable", "unknown" and a missing sensor count as no beeps
+    const beeps = this._kpdbeep != undefined ? Number(this._kpdbeep.state) : 0;
+    const count = beeps > 0 ? beeps : 0;
+    this._beeps = count > 0 ? "*** " + count + " beep(s) ***" : "";
 
-        if (this._kpdbeep == undefined || !this._rendered) return;
+    if (!this._rendered || count === this._soundCount) return;
+    this.stopSounds();
+    this._soundCount = count;
+    if (count == 0) return;
 
-        if (this._kpdbeep.state != null && this._kpdbeep != "0") {
-            this._beeps="*** " + this._kpdbeep.state + " beep(s) ***";
-        } 
-        if (this._kpdbeep.state == "0" || this._kpdbeep.state == null) {
-            this._beeps="";
-            var promise = this.shadowRoot.getElementById("exitsound1").pause();
-            this.shadowRoot.getElementById("exitsound2").pause();
-            this.shadowRoot.getElementById("chime").pause();
-        } else if (this._kpdbeep.state == "1") {
-            var promise = this.shadowRoot.getElementById("exitsound1").play();
-        } else if (this._kpdbeep.state == "2") {
-            var promise = this.shadowRoot.getElementById("exitsound2").play();
-        } else if (this._kpdbeep.state > 2) {
-            var promise = this.shadowRoot.getElementById("chime").play();
-        }
-
-        if (promise !== undefined) {
-            promise.then(_ => {
-                // Autoplay started!
-            }).catch(error => {
-                console.warn('Sound auto play not enabled, check browser settings');
-            });
-        }
+    const id = count == 1 ? "exitsound1" : count == 2 ? "exitsound2" : "chime";
+    const promise = this.shadowRoot.getElementById(id).play();
+    if (promise !== undefined) {
+        promise.catch(error => {
+            // The browser blocks sound until the page is used: try again on the next update
+            if (error.name != "NotAllowedError" || this._soundCount !== count) return;
+            this._soundCount = 0;
+            if (!this._soundWarned) console.warn('Sound auto play not enabled, check browser settings');
+            this._soundWarned = true;
+        });
     }
+  }
+
+  stopSounds() {
+    for (const id of ["exitsound1", "exitsound2", "chime"]) {
+        const sound = this.shadowRoot.getElementById(id);
+        sound.pause();
+        sound.currentTime = 0;
+    }
+    this._soundCount = 0;
+  }
+
+  firstUpdated() {
+    this.beepChanged();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._rendered) this.stopSounds();
+  }
 
   set hass(hass) {
     this._hass = hass;
@@ -582,6 +597,7 @@ i.keypad-icon {
     .flex-container {
             display: flex;
             justify-content: center;
+            zoom: var(--scale);
       }
 
  
@@ -756,7 +772,7 @@ i.keypad-icon {
         color: #dc3545;
       }
         i.keypad-icon.icon-star {
-         font-size: calc(0.5rem * var(--scale));;
+         font-size: 0.5rem;
         }
   
 

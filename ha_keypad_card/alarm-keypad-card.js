@@ -1,4 +1,4 @@
-console.info("%c  ALARM-KEYPAD-CARD %c v0.4.5 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  ALARM-KEYPAD-CARD %c v0.4.6 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 import {
     LitElement,
@@ -10,6 +10,7 @@ import {
 class AlarmKeypadCard extends LitElement {
 
 _rendered=false;
+_soundCount=0;
 
     render() {
     this._rendered=true;
@@ -95,7 +96,7 @@ _rendered=false;
                      <button
                         class='mdc-button mdc-button--outlined${this._button_disabled_H}'
                          state="H"
-                       @click="${this.setState}" @disabled="disabled"
+                       @click="${this.setState}"
                         title='${this._button_H}'>${this._button_H}
                      </button>`: ''}
                     </div>`: ''}    
@@ -264,6 +265,7 @@ _rendered=false;
         return {
             _config: Object,
             _title: String,
+            _scheme: String,
             _kpdline1: {
                 type: Object,
             },
@@ -317,7 +319,7 @@ _rendered=false;
         this._view_bottom = (config.view_bottom != null) ? config.view_bottom : false;
         this._view_status = (config.view_status != null) ? config.view_status : true;
         this._view_status2 = (config.view_status_2 != null) ? config.view_status_2 : false;
-        this._scale = (config.scale != null) ? "transform-origin: 0 0; zoom: " + config.scale + "; -moz-transform: scale(" + config.scale + ");" : "1";
+        this._scale = (config.scale != null) ? "zoom: " + config.scale + ";" : "";
 
         this._button_A = (config.button_A != null) ? config.button_A : "A";
         this._button_B = (config.button_B != null) ? config.button_B : "B";
@@ -479,34 +481,48 @@ _rendered=false;
         this._line2 = state2;
     }
 
+    // Runs on every Home Assistant update, so sounds only change when the number of beeps does.
     beepChanged() {
-        if (this._kpdbeep == undefined || !this._rendered) return;
+      // "unavailable", "unknown" and a missing sensor count as no beeps
+      const beeps = this._kpdbeep != undefined ? Number(this._kpdbeep.state) : 0;
+      const count = beeps > 0 ? beeps : 0;
+      this._beeps = count > 0 ? "*** " + count + " beep(s) ***" : "";
 
-        if (this._kpdbeep.state != null && this._kpdbeep != "0") {
-            this._beeps="*** " + this._kpdbeep.state + " beep(s) ***";
-        } 
-        if (this._kpdbeep.state == "0" || this._kpdbeep.state == null) {
-            this._beeps="";
-            var promise = this.shadowRoot.getElementById("exitsound1").pause();
-            this.shadowRoot.getElementById("exitsound2").pause();
-            this.shadowRoot.getElementById("chime").pause();
-        } else if (this._kpdbeep.state == "1") {
-            var promise = this.shadowRoot.getElementById("exitsound1").play();
-        } else if (this._kpdbeep.state == "2") {
-            var promise = this.shadowRoot.getElementById("exitsound2").play();
-        } else if (this._kpdbeep.state > 2) {
-            var promise = this.shadowRoot.getElementById("chime").play();
-        }
+      if (!this._rendered || count === this._soundCount) return;
+      this.stopSounds();
+      this._soundCount = count;
+      if (count == 0) return;
 
-        if (promise !== undefined) {
-            promise.then(_ => {
-                // Autoplay started!
-            }).catch(error => {
-                console.warn('Sound auto play not enabled, check browser settings');
-            });
-        }
+      const id = count == 1 ? "exitsound1" : count == 2 ? "exitsound2" : "chime";
+      const promise = this.shadowRoot.getElementById(id).play();
+      if (promise !== undefined) {
+          promise.catch(error => {
+              // The browser blocks sound until the page is used: try again on the next update
+              if (error.name != "NotAllowedError" || this._soundCount !== count) return;
+              this._soundCount = 0;
+              if (!this._soundWarned) console.warn('Sound auto play not enabled, check browser settings');
+              this._soundWarned = true;
+          });
+      }
     }
 
+    stopSounds() {
+      for (const id of ["exitsound1", "exitsound2", "chime"]) {
+          const sound = this.shadowRoot.getElementById(id);
+          sound.pause();
+          sound.currentTime = 0;
+      }
+      this._soundCount = 0;
+    }
+
+    firstUpdated() {
+      this.beepChanged();
+    }
+
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      if (this._rendered) this.stopSounds();
+    }
 
     _translateChar(c) {
         // if (c.match('à') !== null ) return '<span class="blink">' + c + '</span>';
@@ -528,6 +544,8 @@ return confirm("Are you sure you want to trigger the "+ name + " command" );
 
 
     setState(e) {
+        // The disabled style only blocks the mouse, not the keyboard
+        if (e.currentTarget.classList.contains('disabled')) return;
         var key = e.currentTarget.getAttribute('state');
 
         switch (key) {
@@ -563,7 +581,7 @@ return confirm("Are you sure you want to trigger the "+ name + " command" );
 
     getCardSize() {
         let size = 2;
-        if (this._config.view_pad) size += 4;     // 550px - 190px / 50
+        if (this._view_pad) size += 4;     // 550px - 190px / 50
         return size;
     }
 
@@ -717,7 +735,6 @@ style: {
     "--hovercolordark": "#444",
     "--activecolordark": "#555",
     "--focuscolordark": "#454545",
-    "--btngrpbgcolorlight":  "whitesmoke",
     "--buttonbgcolorlight": "#d9dcdf",
     "--buttontextcolorlight": "#000",
     "--lcdbgcolorlight": "#859c99",
@@ -777,10 +794,10 @@ ha-card[color-scheme="dark"] {
            --buttonbg: var(--buttonbgcolordark,var(--input-fill-color));
            --buttontext: var(--buttontextcolordark,var(--primary-color));
            --sensorlabel: var(--sensorlabelcolordark,var(--accent-color));
-           --sensoroff: var(--sensoroffcolordark,var(--disabled-text-color));
-           --buttonhover: var(--buttonhovercolordark,var(--outline-hover-color));
-           --buttonactive: var(--buttonactivecolordark,var(--secondary-text-color));
-           --buttonfocus: var(--buttonfocuscolordark,var(--outline-color));
+           --sensoroff: var(--sensoroffcolordark,var(--sensoroffdark,var(--disabled-text-color)));
+           --buttonhover: var(--buttonhovercolordark,var(--hovercolordark,var(--outline-hover-color)));
+           --buttonactive: var(--buttonactivecolordark,var(--activecolordark,var(--secondary-text-color)));
+           --buttonfocus: var(--buttonfocuscolordark,var(--focuscolordark,var(--outline-color)));
            --bordercolor: var(--bordercolordark,var(--disabled-color));
 }
 
@@ -790,10 +807,10 @@ ha-card[color-scheme="light"] {
            --buttonbg: var(--buttonbgcolorlight,var(--input-fill-color));
            --buttontext: var(--buttontextcolorlight,var(--primary-color));
            --sensorlabel: var(--sensorlabelcolorlight,var(--accent-color));
-           --sensoroff: var(--sensoroffcolorlight,var(--disabled-text-color));
-           --buttonhover: var(--buttonhovercolorlight,var(--outline-hover-color));
-           --buttonactive: var(--buttonactivecolorlight,var(--secondary-text-color));
-           --buttonfocus: var(--buttonfocuscolorlight,var(--outline-color));
+           --sensoroff: var(--sensoroffcolorlight,var(--sensorofflight,var(--disabled-text-color)));
+           --buttonhover: var(--buttonhovercolorlight,var(--hovercolorlight,var(--outline-hover-color)));
+           --buttonactive: var(--buttonactivecolorlight,var(--activecolorlight,var(--secondary-text-color)));
+           --buttonfocus: var(--buttonfocuscolorlight,var(--focuscolorlight,var(--outline-color)));
            --bordercolor:  var(--bordercolorlight,var(--disabled-color));
 }
 
