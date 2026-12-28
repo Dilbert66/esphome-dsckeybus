@@ -360,6 +360,22 @@ view_bottom: true
 	
 ```	
 
+## GPIO sensors on the ESP32
+
+If you connect your own sensors to the same ESP32 as the panel, add `use_interrupt: false` to each `gpio` binary sensor:
+
+```yaml
+binary_sensor:
+  - platform: gpio
+    name: "Window"
+    pin: GPIO05
+    use_interrupt: false
+```
+
+The DSC component keeps reading the panel while the ESP32 writes to its flash, for example when it saves a setting. A `gpio` sensor that uses an interrupt prevents this. Everything still works, but a panel message can then be missed or garbled during a write. With `use_interrupt: false`, ESPHome checks the pin regularly instead, which is fast enough for doors, windows and motion sensors.
+
+If you use the Arduino framework, also set `use_esp_idf_timer: true` under `dsc_alarm_panel`. ESP-IDF doesn't need this. The ESP8266 and RP2040 need neither.
+
 ## MQTT Support
 If you would like to use MQTT communications with Homeassistant or alternatively use ESPHOME with other platforms that can support MQTT, you can modify the configuration to use the MQTT protocol instead of the native HA API integration.  This simply involves the addtion of an mqtt: configuration section in the yaml and to remove the api: section.   Please see the ESPHOME MQTT documentation more details: https://esphome.io/components/mqtt.html .  For an example on how to configure the alarm-panel-card to use MQTT services, please see the lovelace.yaml file.  
 
