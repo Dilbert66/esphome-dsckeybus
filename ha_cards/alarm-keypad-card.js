@@ -1,4 +1,4 @@
-console.info("%c  ALARM-KEYPAD-CARD %c v0.5.0 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  ALARM-KEYPAD-CARD %c v0.5.1 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -44,6 +44,9 @@ const configName = (key) => ({ "*": "star", "#": "pound" })[key] || key;
 const isOn = (sensor) => sensor.state.toLowerCase() == "on" || sensor.state == "1";
 const hasNoData = (sensor) => !sensor || sensor.state == "unavailable" || sensor.state == "unknown";
 
+// Shades of the usual status colors that are easy to see in both light and dark mode
+const STATUS_COLORS = { green: "var(--sensorok)", red: "var(--sensorarmed)", orange: "var(--sensortrouble)" };
+
 class AlarmKeypadCard extends LitElement {
 
     _rendered = false;
@@ -65,9 +68,11 @@ class AlarmKeypadCard extends LitElement {
                 <div class="keypad">
                   ${c.view_display ?? true ? html`
                     <div class="keypad_display">
-                      <div class="display_line" id="display_line1">${this._line(c.disp_line1, "Not connected")}</div>
-                      <div class="display_line" id="display_line2">${this._line(c.disp_line2, "")}</div>
-                      <div class="display_line" id="beep_line">${this._beeps > 0 ? "*** " + this._beeps + " beep(s) ***" : ""}</div>
+                      <div class="lcd_lines">
+                        <div id="display_line1">${this._line(c.disp_line1, "Not connected")}</div>
+                        <div id="display_line2">${this._line(c.disp_line2, "")}</div>
+                      </div>
+                      ${this._beeps ? html`<div id="beep_line" title="${this._beeps} beep(s)"><ha-icon icon="mdi:bell-ring"></ha-icon>${this._beeps}</div>` : ''}
                     </div>` : ""}
                   ${c.view_status ?? true ? this._statusRow(["A", "B", "C", "D"]) : ""}
                   ${c.view_status_2 ?? false ? this._statusRow(["E", "F", "G", "H"]) : ""}
@@ -89,7 +94,7 @@ class AlarmKeypadCard extends LitElement {
     }
 
     _statusRow(names) {
-        return html`<div class="pad">${names.map((name) => this._status(name))}</div>`;
+        return html`<div class="pad icon_row">${names.map((name) => this._status(name))}</div>`;
     }
 
     // The icon is a question mark while there is no data, so that an offline panel does not look disarmed
@@ -106,6 +111,7 @@ class AlarmKeypadCard extends LitElement {
         } else if (id && isOn(sensor)) {
             icon = c["status_" + name + "_on_icon"] ?? "mdi:check-circle-outline";
             color = c["status_" + name + "_color"] ?? "green";
+            color = STATUS_COLORS[color] ?? color;
         } else if (id) {
             icon = c["status_" + name + "_off_icon"] ?? "mdi:circle-outline";
         }
@@ -125,7 +131,7 @@ class AlarmKeypadCard extends LitElement {
         const isFunction = FUNCTION_KEYS.includes(key);
         const label = isFunction ? this._config["button_" + key] ?? key : key;
         return html`
-            <button type="button" class="mdc-button mdc-button--outlined${this._isDisabled(key) ? " disabled" : ""}"
+            <button type="button" class="mdc-button mdc-button--outlined${isFunction ? "" : " digit"}${this._isDisabled(key) ? " disabled" : ""}"
               state="${key}" title="${label}" @click="${this.setState}"
               >${label}${isFunction ? "" : html`<div class="keypad_cmd_text">${this._config["text_" + configName(key)] ?? ""}</div>`}</button>`;
     }
@@ -415,7 +421,7 @@ class AlarmKeypadCard extends LitElement {
                 "--buttontextcolordark": "#03a9f4",
                 "--lcdbgcolordark": "#859c99",
                 "--lcdtextcolordark": "#000",
-                "--sensoroffcolordark": "#303030",
+                "--sensoroffcolordark": "#8a8a8a",
                 "--bordercolordark": "#333",
                 "--buttonhovercolordark": "#444",
                 "--buttonactivecolordark": "#555",
@@ -424,7 +430,7 @@ class AlarmKeypadCard extends LitElement {
                 "--buttontextcolorlight": "#000",
                 "--lcdbgcolorlight": "#859c99",
                 "--lcdtextcolorlight": "#000",
-                "--sensoroffcolorlight": "#ccc",
+                "--sensoroffcolorlight": "#767676",
                 "--bordercolorlight": "#bbb",
                 "--buttonhovercolorlight": "#c0c0c0",
                 "--buttonactivecolorlight": "#d0d0d0",
@@ -448,8 +454,11 @@ ha-card[color-scheme="dark"] {
            --lcdtext: var(--lcdtextcolordark,#222);
            --buttonbg: var(--buttonbgcolordark,var(--input-fill-color));
            --buttontext: var(--buttontextcolordark,var(--primary-color));
-           --sensorlabel: var(--sensorlabelcolordark,var(--accent-color));
-           --sensoroff: var(--sensoroffcolordark,var(--sensoroffdark,var(--disabled-text-color)));
+           --sensorlabel: var(--sensorlabelcolordark);
+           --sensoroff: var(--sensoroffcolordark,var(--sensoroffdark,#8a8a8a));
+           --sensorok: var(--sensorokcolordark,#4cd964);
+           --sensortrouble: var(--sensortroublecolordark,#ffa726);
+           --sensorarmed: var(--sensorarmedcolordark,#ff5252);
            --buttonhover: var(--buttonhovercolordark,var(--hovercolordark,var(--outline-hover-color)));
            --buttonactive: var(--buttonactivecolordark,var(--activecolordark,var(--secondary-text-color)));
            --buttonfocus: var(--buttonfocuscolordark,var(--focuscolordark,var(--outline-color)));
@@ -461,8 +470,11 @@ ha-card[color-scheme="light"] {
            --lcdtext: var(--lcdtextcolorlight,#222);
            --buttonbg: var(--buttonbgcolorlight,var(--input-fill-color));
            --buttontext: var(--buttontextcolorlight,var(--primary-color));
-           --sensorlabel: var(--sensorlabelcolorlight,var(--accent-color));
-           --sensoroff: var(--sensoroffcolorlight,var(--sensorofflight,var(--disabled-text-color)));
+           --sensorlabel: var(--sensorlabelcolorlight);
+           --sensoroff: var(--sensoroffcolorlight,var(--sensorofflight,#767676));
+           --sensorok: var(--sensorokcolorlight,#2e7d32);
+           --sensortrouble: var(--sensortroublecolorlight,#c77700);
+           --sensorarmed: var(--sensorarmedcolorlight,#d32f2f);
            --buttonhover: var(--buttonhovercolorlight,var(--hovercolorlight,var(--outline-hover-color)));
            --buttonactive: var(--buttonactivecolorlight,var(--activecolorlight,var(--secondary-text-color)));
            --buttonfocus: var(--buttonfocuscolorlight,var(--focuscolorlight,var(--outline-color)));
@@ -477,70 +489,93 @@ ha-card[color-scheme="light"] {
         }
 
         .flex-container {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          flex-direction: column;
-          width: 100%;
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 8px 8px 0;
         }
 
         .keypad {
-          width: 100%;
-          max-width: 300px;
+           width: 100%;
+           max-width: 320px;
         }
 
         .keypad_display {
+          container-type: inline-size;
+          position: relative;
           background-color: var(--lcdbg);
-          border-radius: 10px;
-          min-height: 40px;
-          margin: auto;
-          margin-bottom: 3px;
-          border: 1px solid var(--bordercolor);
-          overflow: auto;
-          padding: 8px;
-          max-width: 300px;
-          width: 90%;
-        }
-
-        .display_line {
-          font-size: 1.2rem;
           color: var(--lcdtext);
-          font-family: "Arial";
+          border: 1px solid var(--bordercolor);
+          border-radius: 10px;
+          margin-bottom: 12px;
+          padding: 10px 0;
+        }
+
+        /* 16 character display: both lines share one left edge, sized to fit the lcd width */
+        .lcd_lines {
+          font-family: ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+          font-size: 1.1rem;
+          font-size: clamp(0.7rem, 9.4cqi, 1.25rem);
+          line-height: 1.5;
+          width: max-content;
+          min-width: 16ch;
+          max-width: 100%;
+          margin: 0 auto;
+          overflow-x: auto;
+          text-align: left;
+        }
+        .lcd_lines div {
+          white-space: pre;
+          height: 1.5em;
+        }
+        #beep_line {
+          position: absolute;
+          right: 8px;
+          bottom: -9px;
           display: flex;
-          justify-content: center;
-          height: 1.2em;
+          align-items: center;
+          gap: 2px;
+          padding: 0 6px;
+          height: 18px;
+          border-radius: 9px;
+          font-size: 0.7rem;
+          font-weight: bold;
+          background-color: #ffa726;
+          color: #000;
+          --mdc-icon-size: 12px;
         }
 
-        #display_line1 {
-          padding-bottom: 10px;
-          white-space: pre-wrap;
-        }
-
-        #display_line2 {
-          white-space: pre-wrap;
-        }
-
+        /* equal columns that shrink with the card */
         .pad {
-          display: flex;
-          justify-content: center;
-          width: 100%;
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: minmax(0, 1fr);
+          gap: 8px;
         }
 
-        .pad div {
+        .pad:not(.icon_row) > div {
+          display: flex;
           flex-direction: column;
+          gap: 8px;
+        }
+
+        .icon_row {
+          margin-bottom: 12px;
         }
 
         .mdc-button {
-          flex: 1;
-          display: inline-flex;
+          flex: none;
+          display: flex;
+          flex-direction: column;
           position: relative;
           align-items: center;
           justify-content: center;
           box-sizing: border-box;
-          width: 75%;
-          height: 36px;
-          margin: 8px;
-          padding: 0 8px;
+          width: 100%;
+          min-width: 0;
+          margin: 0;
+          padding: 2px;
           border: none;
           border-radius: 4px;
           outline: none;
@@ -550,8 +585,7 @@ ha-card[color-scheme="light"] {
           font-family: Roboto, sans-serif;
           font-size: .875rem;
           font-weight: 500;
-          line-height: inherit;
-          letter-spacing: .0892857143em;
+          line-height: 1;
           text-transform: uppercase;
           -moz-osx-font-smoothing: grayscale;
           -webkit-font-smoothing: antialiased;
@@ -565,12 +599,15 @@ ha-card[color-scheme="light"] {
         }
 
         .mdc-button--outlined {
-          display: flex;
-          padding: 8px;
+          min-height: 44px;
           border: 1px solid var(--bordercolor);
           color: var(--buttontext);
           background-color: var(--buttonbg);
           font-size: 0.8rem;
+        }
+
+        .mdc-button--outlined.digit {
+          font-size: 1.2rem;
         }
 
         .mdc-button--outlined:hover {
@@ -592,22 +629,30 @@ ha-card[color-scheme="light"] {
           pointer-events: none;
         }
 
+        /* the label has the color of its icon unless sensorlabelcolor is set */
         .mdc-icon {
-          height: 40px;
-          margin: 4px;
+          gap: 4px;
           color: var(--sensoroff);
         }
 
+        .mdc-icon:hover {
+          cursor: default;
+        }
+
         .icon-label {
-          color: var(--sensorlabel);
-          font-size: 0.53rem;
+          color: var(--sensorlabel, inherit);
+          font-size: 10px;
+          font-weight: normal;
         }
 
         .keypad_cmd_text {
-          font-size: 0.5rem;
-          font-style: italic;
-          padding-left: .2rem;
-          font-weight: bold;
+          font-size: 10px;
+          font-weight: normal;
+          margin-top: 2px;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
     `;
     }

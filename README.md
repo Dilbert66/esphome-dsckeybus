@@ -282,15 +282,13 @@ style:
   "--buttontextcolordark": var(--primary-color)
   "--buttonhovercolordark": var(--outline-hover-color)
   "--buttonactivecolordark": var(--secondary-text-color)
-  "--sensorlabelcolordark": var(--accent-color)
   "--buttonfocuscolordark": var(--outline-color)
-  "--sensoroffcolordark": var(--disabled-text-color)
+  "--sensoroffcolordark": "#8a8a8a"
   "--bordercolordark": var(--disabled-color)
 
-  "--sensoroffcolorlight": var(--disabled-text-color)
+  "--sensoroffcolorlight": "#767676"
   "--lcdbgcolorlight": "#859c99"
   "--lcdtextcolorlight": "#222"
-  "--sensorlabelcolorlight": var(--accent-color)
   "--buttonbgcolorlight": var(--input-fill-color)
   "--buttontextcolorlight": var(--primary-color)
   "--buttonhovercolorlight": var(--outline-hover-color)

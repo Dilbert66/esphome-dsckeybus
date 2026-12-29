@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.7 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.8 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -39,7 +39,7 @@ class AlarmKeypadCard extends LitElement {
 
   _line1=""
   _line2=""
-  _beeps=""
+  _beeps=0
   
   _styleNames=[];
   _rendered=false;
@@ -54,16 +54,18 @@ class AlarmKeypadCard extends LitElement {
           
       <div id="lcd_container">
         <div class="virtual_lcd">
-          <div id="first_line">${this._line1}</div>
-          <div id="second_line">${this._line2}</div>
-         <div  id="beep_line">${this._beeps}</div>
+          <div class="lcd_lines">
+            <div id="first_line">${this._line1}</div>
+            <div id="second_line">${this._line2}</div>
+          </div>
+          ${this._beeps ? html`<div id="beep_line" title="${this._beeps} beep(s)"><ha-icon icon="mdi:bell-ring"></ha-icon>${this._beeps}</div>` : ''}
         </div>
         <div class="status_icons">
-          ${this._statusIcon("ready", "icon-check", "Ready", "green")}
-          ${this._statusIcon("armed", "icon-armed", "Armed", "red")}
-          ${this._config.sensor_chime ? this._statusIcon("chime", "icon-bell", "Chime", "green") : ''}
-          ${this._statusIcon("trouble", "icon-trouble", "System Trouble", "orange")}
-          ${this._statusIcon("ac", "icon-ac", "AC Power", "green")}
+          ${this._statusIcon("ready", "icon-check", "Ready", "var(--sensorok)")}
+          ${this._statusIcon("armed", "icon-armed", "Armed", "var(--sensorarmed)")}
+          ${this._config.sensor_chime ? this._statusIcon("chime", "icon-bell", "Chime", "var(--sensorok)") : ''}
+          ${this._statusIcon("trouble", "icon-trouble", "System Trouble", "var(--sensortrouble)")}
+          ${this._statusIcon("ac", "icon-ac", "AC Power", "var(--sensorok)")}
         </div>
       </div> <!-- lcd -->
 
@@ -77,17 +79,17 @@ class AlarmKeypadCard extends LitElement {
             <button type="button" id="btn_>" class="btn btn-outline-dark keypad_button keypad_button_small" state=">"  @click="${this.setState}" title=">" >&gt;</button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_f" class="btn btn-outline-dark keypad_button keypad_button_slim" state="f"  @click="${this.confirmState}" title="Fire">
+            <button type="button" id="btn_f" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_fire" state="f"  @click="${this.confirmState}" title="Fire">
           <i class="keypad-icon icon-flame" ></i>
           </button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_a" class="btn btn-outline-dark keypad_button keypad_button_slim" state="a"  @click="${this.confirmState}" title="Alert">
+            <button type="button" id="btn_a" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_alert" state="a"  @click="${this.confirmState}" title="Alert">
             <i class="keypad-icon icon-alert" ></i>
           </button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_p" class="btn btn-outline-dark keypad_button keypad_button_slim" state="p"  @click="${this.confirmState}" title="Panic">
+            <button type="button" id="btn_p" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_panic" state="p"  @click="${this.confirmState}" title="Panic">
             <i class="keypad-icon icon-thief" ></i>
           </button>
            </div>
@@ -121,12 +123,12 @@ class AlarmKeypadCard extends LitElement {
  
           <div class="keypad_button_row">
             <button type="button" id="btn_s" class="btn btn-outline-dark keypad_button keypad_button_control" state="s"  @click="${this.setState}" title="stay">
-            <i class="keypad-icon icon-stay_away"></i>
+            <i class="keypad-icon icon-stay_away"></i><div class="keypad_cmd_text">${this._text_stay}</div>
           </button>
           </div>
           <div class="keypad_button_row">
             <button type="button" id="btn_w" class="btn btn-outline-dark keypad_button keypad_button_control" state="w"  @click="${this.setState}" title="away">
-            <i class="keypad-icon icon-stay_empty"></i>
+            <i class="keypad-icon icon-stay_empty"></i><div class="keypad_cmd_text">${this._text_away}</div>
           </button>
           </div>
           <div class="keypad_button_row">
@@ -259,6 +261,8 @@ class AlarmKeypadCard extends LitElement {
       this._text_9=(config.text_9 != null)?config.text_9:"NIGHT";         
       this._text_star=(config.text_star != null)?config.text_star:"SELECT";
       this._text_pound=(config.text_pound != null)?config.text_pound:"ENTER";
+      this._text_stay=(config.text_stay != null)?config.text_stay:"STAY";
+      this._text_away=(config.text_away != null)?config.text_away:"AWAY";
       this._vibrate=(config.vibration_duration != null)?config.vibration_duration:5;
       this._sound=(config.sound != null)?config.sound:true;
       this._soundVolume=(config.sound_volume != null)?Number(config.sound_volume):100;
@@ -284,7 +288,7 @@ class AlarmKeypadCard extends LitElement {
   beepChanged() {
     // "unavailable", "unknown" and a missing sensor count as no beeps
     const beeps = this._kpdbeep != undefined ? Number(this._kpdbeep.state) : 0;
-    this._beeps = beeps > 0 ? "*** " + beeps + " beep(s) ***" : "";
+    this._beeps = beeps > 0 ? beeps : 0;
     const count = this._sound && beeps > 0 ? beeps : 0;
 
     if (!this._rendered || count === this._soundCount) return;
@@ -422,7 +426,7 @@ _isObject(obj) {
 
   // In units of 50 pixels
   getCardSize() {
-      return this._title ? 9 : 7;
+      return this._title ? 9 : 8;
   }
 
   // The visual editor
@@ -432,7 +436,7 @@ _isObject(obj) {
     const number = (name, min, max, step, unit) =>
       ({ name, selector: { number: { min, max, step, mode: "box", unit_of_measurement: unit } } });
     const section = (title, schema) => ({ type: "expandable", name: "", flatten: true, title, schema });
-    const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "pound"];
+    const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "pound", "stay", "away"];
     const status = ["binary_sensor", "sensor"];
     const labels = {
       disp_line1: "Display line 1", disp_line2: "Display line 2", beep: "Beeps",
@@ -510,6 +514,8 @@ text_8: "PROG",
 text_9: "NIGHT",
 text_star: "SELECT",
 text_pound: "ENTER",
+text_stay: "STAY",
+text_away: "AWAY",
 sound: true,
 sound_volume: 100,
 vibration_duration: 5,
@@ -518,21 +524,21 @@ style: {
     "--buttontextcolordark": "#03a9f4",
     "--lcdbgcolordark": "#859c99",
     "--lcdtextcolordark": "#000",
-    "--sensoroffdark": "#303030",
+    "--sensoroffcolordark": "#8a8a8a",
     "--bordercolordark": "#333",
-    "--hovercolordark": "#444",
-    "--activecolordark": "#555",
-    "--focuscolordark": "#454545",
+    "--buttonhovercolordark": "#444",
+    "--buttonactivecolordark": "#555",
+    "--buttonfocuscolordark": "#454545",
     "--btngrpbgcolorlight":  "whitesmoke",
     "--buttonbgcolorlight": "#d9dcdf",
     "--buttontextcolorlight": "#000",
     "--lcdbgcolorlight": "#859c99",
     "--lcdtextcolorlight": "#000",
-    "--sensorofflight": "#ccc",
+    "--sensoroffcolorlight": "#767676",
     "--bordercolorlight": "#bbb",
-    "--hovercolorlight": "#c0c0c0",
-    "--activecolorlight": "#d0d0d0",
-    "--focuscolorlight": "#c5c5c5"
+    "--buttonhovercolorlight": "#c0c0c0",
+    "--buttonactivecolorlight": "#d0d0d0",
+    "--buttonfocuscolorlight": "#c5c5c5"
     }
 
     };
@@ -540,6 +546,7 @@ style: {
 
 
 static styles = [css`
+/* The style names shared with alarm-keypad-card are tried first, then the older names of this card */
 ha-card[color-scheme="light"] {
 --maingrpbgcolor: var(--maingrpbgcolorlight,var(--card-background-color));
 --containerbordercolor: var(--containerborderlight,var(--card-background-color));
@@ -548,11 +555,14 @@ ha-card[color-scheme="light"] {
 --buttontextcolor: var(--buttontextcolorlight, var(--primary-text-color));
 --lcdbgcolor: var(--lcdbgcolorlight,#859c99);
 --lcdtextcolor: var(--lcdtextcolorlight,#222); 
---sensoroff: var(--sensorofflight,#ccc);
+--sensoroff: var(--sensoroffcolorlight,var(--sensorofflight,#767676));
+--sensorok: var(--sensorokcolorlight,#2e7d32);
+--sensortrouble: var(--sensortroublecolorlight,#c77700);
+--sensorarmed: var(--sensorarmedcolorlight,#d32f2f);
 --bordercolor: var(--bordercolorlight,#bbb);
---hovercolor: var(--hovercolorlight,#c0c0c0);
---activecolor: var(--activecolorlight,#d0d0d0);
---focuscolor: var(--focuscolorlight,#c5c5c5);
+--hovercolor: var(--buttonhovercolorlight,var(--hovercolorlight,#c0c0c0));
+--activecolor: var(--buttonactivecolorlight,var(--activecolorlight,#d0d0d0));
+--focuscolor: var(--buttonfocuscolorlight,var(--focuscolorlight,#c5c5c5));
 
 }
 /*
@@ -575,11 +585,14 @@ ha-card[color-scheme="dark"] {
 --buttontextcolor: var(--buttontextcolordark,#03a9f4);
 --lcdbgcolor: var(--lcdbgcolordark,#859c99);
 --lcdtextcolor: var(--lcdtextcolordark,#222);
---sensoroff: var(--sensoroffdark,#303030);
+--sensoroff: var(--sensoroffcolordark,var(--sensoroffdark,#8a8a8a));
+--sensorok: var(--sensorokcolordark,#4cd964);
+--sensortrouble: var(--sensortroublecolordark,#ffa726);
+--sensorarmed: var(--sensorarmedcolordark,#ff5252);
 --bordercolor: var(--bordercolordark,#333);
---hovercolor: var(--hovercolordark,#444);
---activecolor: var(--activecolordark,#555);
---focuscolor: var(--focuscolordark,#454545);
+--hovercolor: var(--buttonhovercolordark,var(--hovercolordark,#444));
+--activecolor: var(--buttonactivecolordark,var(--activecolordark,#555));
+--focuscolor: var(--buttonfocuscolordark,var(--focuscolordark,#454545));
 
 
 }
@@ -682,216 +695,177 @@ i.keypad-icon.no-data {
     .flex-container {
             display: flex;
             justify-content: center;
+            padding: 8px 8px 0;
             zoom: var(--scale);
       }
 
- 
       .container {
+        box-sizing: border-box;
         border: 1px solid var(--containerbordercolor);
         border-radius: 1em;
         padding: 4px;
         background-color: var(--maingrpbgcolor);
-        margin: 5px;
         width: 100%;
         max-width: 350px;
-  
-      }
-        .keypad_title {
-          margin: auto;
-          padding-bottom: 5px;
-          display: flex;
-          justify-content: center          
-         }    
-
-
-            div.virtual_lcd {
-                flex: 1;
-                /*font-family: "Dot Matrix", sans-serif;*/
-                font-family: "Arial";
-                background-color: var(--lcdbgcolor);
-                font-size: 1.1rem;
-                border-radius: 8px;
-                text-align: center; 
-                color: var(--lcdtextcolor);
-                overflow: auto;
-                margin: 5px 0px 5px 5px;
-                padding: 5px;
-                padding-top: 10px;
-                justify-content: center; 
-                border: 1px solid var(--bordercolor);
-            
-             }
-    
-
-
-
-       div#first_line {
-        height: 1.5em;
-      }
-       div#second_line {
-        height: 1.5em;
+        container-type: inline-size;
       }
 
-       div#beep_line {
-        height: 1.0em;
-      }
-
-      
       div#lcd_container {
-        margin: 2px 0px 2px 0px;
+        margin-bottom: 4px;
         border: 1px solid var(--bordercolor);
-        padding: 4px;
+        padding: 8px;
         background-color: var(--btngrpbgcolor);
         border-radius: 10px;
-        white-space: nowrap;
         display: flex;
-        justify-content: center    
-  
-      }
-      button.keypad_button {
-        border-radius: 1.5rem;
-        background-color: var(--buttonbgcolor);
-        border: 2px solid var(--bordercolor);
-        color: var(--buttontextcolor);
-        font-weight: bold;
+        gap: 6px;
       }
 
-      button.keypad_button_pad {
-        width: 32%;
-        font-weight: bold;
-        font-size: 0.8rem;
-        background-color: var(--buttonbgcolor);
-        border: 2px solid var(--bordercolor);
-        min-height: 2.3rem;
-        color: var(--buttontextcolor);
-        line-height: 0.8;
-
+      div.virtual_lcd {
+        flex: 1;
+        min-width: 0;
+        container-type: inline-size;
+        position: relative;
+        display: flex;
+        align-items: center;
+        background-color: var(--lcdbgcolor);
+        color: var(--lcdtextcolor);
+        border: 1px solid var(--bordercolor);
+        border-radius: 8px;
+        padding: 10px 0;
       }
 
-      button.keypad_button_small {
-        font-weight: bold;
-        font-size: 0.8rem;
-        line-height: 0.8;
-        background-color: var(--buttonbgcolor);
-        border: 2px solid var(--bordercolor); 
-        margin-top: 0.1rem;
- 
-        padding: 6px;
-        padding-right: 8px;
-        padding-left: 8px;  
-      }
-
-
-      button.keypad_button_slim {
-        width: 100%;
-        line-height: 0.8;
-        font-weight: bold;
-        min-height: 1.5rem;
-        background-color: var(--buttonbgcolor);
-        border: 2px solid var(--bordercolor); 
-        margin-top: .7rem; 
-             
-      }
-
-       .keypad_cmd_text {
-        font-size: 6.5px;
-        font-size: calc(0.4em + 0.2vw);
-        font-style: italic; 
-        margin-top: 1px;
-        font-weight: bold;
-       }
-
-      button.keypad_button_control {
-        background-color: var(--buttonbgcolor);
-        line-height: 0.8;
-        margin: auto;
-      }
-
- 
-
-      div.keypad_button_row {
-        margin: 2px;
-        text-align: center;
-        white-space: nowrap;
-        margin-top: 4px;
-        margin-bottom: 4px;
-
-      }
-
+        /* 16 character display: both lines share one left edge, sized to fit the lcd width */
+        .lcd_lines {
+          font-family: ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+          font-size: 1.1rem;
+          font-size: clamp(0.7rem, 9.4cqi, 1.25rem);
+          line-height: 1.5;
+          width: max-content;
+          min-width: 16ch;
+          max-width: 100%;
+          margin: 0 auto;
+          overflow-x: auto;
+          text-align: left;
+        }
+        .lcd_lines div {
+          white-space: pre;
+          height: 1.5em;
+        }
+        #beep_line {
+          position: absolute;
+          right: 8px;
+          bottom: -9px;
+          display: flex;
+          align-items: center;
+          gap: 2px;
+          padding: 0 6px;
+          height: 18px;
+          border-radius: 9px;
+          font-size: 0.7rem;
+          font-weight: bold;
+          background-color: #ffa726;
+          color: #000;
+          --mdc-icon-size: 12px;
+        }
 
       div.status_icons {
-        text-align: center;
-        margin: 0px 0px 0px 4px;
-        flex: 0;
-        color: grey;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        gap: 4px;
       }
 
-      div.status_icons i {
-        display: block;
-        margin: 4px;
+      /* three groups of keys that shrink with the card */
+      div#buttons_area {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr) minmax(0, 1fr);
+        gap: 4px;
       }
 
-
+      div#left_buttons,
       div#right_buttons,
-      div#keypad_container {
-        margin: 2px 0px 2px 2px;
-        border: 1px solid var(--bordercolor);
-        border-radius: 8px;
-        background-color: var(--btngrpbgcolor);
-        padding: 2px;
-      }
-
-      div#left_buttons {
-        border: 1px solid var(--bordercolor);
-        border-radius: 8px;
-        background-color: var(--btngrpbgcolor);
-        padding: 2px;
-        margin: 2px 0px 2px 0px;
-      }
-
-      .greenbullet {
-        color: #28a745;
-      }
-
-      .redbullet {
-        color: #dc3545;
-      }
-        i.keypad-icon.icon-star {
-         font-size: 0.5rem;
-        }
-  
-
       div#keypad_container {
         display: flex;
         flex-direction: column;
+        gap: 4px;
+        border: 1px solid var(--bordercolor);
+        border-radius: 8px;
+        background-color: var(--btngrpbgcolor);
+        padding: 4px;
+      }
+
+      div.keypad_button_row {
+        flex: 1;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+
+      button.keypad_button {
+        box-sizing: border-box;
         width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 2px 0;
+        overflow: hidden;
+        border-radius: 1rem;
+        background-color: var(--buttonbgcolor);
+        border: 2px solid var(--bordercolor);
+        color: var(--buttontextcolor);
+        font-weight: bold;
+        line-height: 1;
       }
 
-      div#right_buttons {
-
+      button.keypad_button_pad {
+        font-size: 1.2rem;
       }
 
-      div#buttons_area {
-        display: flex;
-        justify-content: center;
+      button.keypad_button_small {
+        font-size: 0.9rem;
+        border-radius: 0.7rem;
+      }
+
+      /* the tint is a background image so that the hover and active colors still show */
+      button.keypad_button.keypad_button_fire,
+      button.keypad_button.keypad_button_panic {
+        color: var(--sensorarmed);
+        border-color: var(--sensorarmed);
+        background-image: linear-gradient(rgba(229, 57, 53, 0.15), rgba(229, 57, 53, 0.15));
+      }
+
+      button.keypad_button.keypad_button_alert {
+        color: var(--sensortrouble);
+        border-color: var(--sensortrouble);
+        background-image: linear-gradient(rgba(255, 167, 38, 0.15), rgba(255, 167, 38, 0.15));
+      }
+
+      .keypad_cmd_text {
+        font-size: 10px;
+        font-size: clamp(7px, 3.4cqi, 10px); /* smaller on narrow cards */
+        font-weight: normal;
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      i.keypad-icon.icon-star {
+        font-size: 0.9rem;
       }
 
       .btn{
         &:hover {
             background-color: var(--hovercolor);
-            color: var(--buttontextcolor);
           }
         &:focus {
             background-color: var(--focuscolor);
-            color: var(--buttontextcolor);
           }
         &:active {
             background-color: var(--activecolor);
-            color: var(--buttontextcolor);
           }
         }
 
- 
 /*boot strap css */
 .btn {
   display: inline-block;
