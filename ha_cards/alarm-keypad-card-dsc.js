@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.11 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.12 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -902,12 +902,12 @@ i.keypad-icon.no-data {
         min-height: 44px;
         padding: 2px 0;
         overflow: hidden;
-        border-radius: 8px;
+        border-radius: 1rem;
         background-color: var(--buttonbgcolor);
         border: 1px solid var(--bordercolor);
         color: var(--buttontextcolor);
         font-family: inherit;
-        font-weight: 500;
+        font-weight: bold;
         line-height: 1;
       }
 
@@ -917,6 +917,7 @@ i.keypad-icon.no-data {
 
       button.keypad_button_small {
         font-size: 0.9rem;
+        border-radius: 0.7rem;
       }
 
       /* the tint is a background image so that the hover and active colors still show */
