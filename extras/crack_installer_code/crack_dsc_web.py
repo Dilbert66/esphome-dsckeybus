@@ -50,7 +50,7 @@ async def maintask():
             break
             
         print("sending","##*8")
-        session.get(esp_host+"/alarm_panel/alarm_panel/set",params={'keys':'##*8','partition':1})
+        session.post(esp_host+"/alarm_panel/alarm_panel/set",params={'keys':'##*8','partition':1})
         if not await wait_for_data():
             print("no response")
             continue
@@ -71,7 +71,7 @@ async def maintask():
             start_code = start_code + 1
 
             print("sending code:",test_code)
-            session.get(esp_host + "/alarm_panel/alarm_panel/set",params={'keys':test_code,'partition':1})
+            session.post(esp_host + "/alarm_panel/alarm_panel/set",params={'keys':test_code,'partition':1})
             if not await wait_for_data():
                # break
                 print("no data, retrying")
@@ -88,7 +88,7 @@ async def maintask():
                 print("====    " + test_code + "    ====")
                 global end_run
                 end_run=True                
-                session.get(esp_host + "/alarm_panel/alarm_panel/set",params={'keys':'##','partition':1})
+                session.post(esp_host + "/alarm_panel/alarm_panel/set",params={'keys':'##','partition':1})
                 break
 
             if x == "8f Invalid code":
