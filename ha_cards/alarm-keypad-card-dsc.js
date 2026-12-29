@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.8 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.9 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -34,6 +34,90 @@ const mt=!1;
 return { LitElement: ft, html: q, css: r, nothing: G };
 })();
 // End of Lit
+
+// Beeps made by the browser, so that no sound files are needed
+const setBeeps = (() => {
+const PERIOD_MS = 1540;
+const BEEP_SPACING = 0.19; // seconds
+const BEEP_LENGTH = 0.12;
+const FREQUENCY = 1015;
+const MAX_BEEPS = 8; // as many as fit in a period
+
+let context;
+let output;
+let timer;
+let playing = 0;
+let playedOnceAt = -PERIOD_MS;
+
+// The number of beeps of each keypad. They share one sound, as the panel often beeps on all partitions at once.
+const requests = new Map();
+
+function loudest() {
+  let result = { count: 0, volume: 0, done: false };
+  for (const request of requests.values()) if (!request.done && request.count > result.count) result = request;
+  return result;
+}
+
+function play() {
+  const { count, volume } = loudest();
+  playing = count;
+  if (!count) {
+    clearInterval(timer);
+    timer = undefined;
+    return;
+  }
+  // The browser blocks sound until the page is used: try again on the next turn
+  if (context.state !== "running") {
+    context.resume().catch(() => {});
+    return;
+  }
+  output.gain.value = Math.min(Math.max(volume, 0), 100) / 100;
+  const start = context.currentTime + 0.02;
+  for (let i = 0; i < Math.min(count, MAX_BEEPS); i++) {
+    const at = start + i * BEEP_SPACING;
+    const tone = context.createOscillator();
+    const envelope = context.createGain(); // fades in and out, to avoid clicks
+    tone.frequency.value = FREQUENCY;
+    envelope.gain.setValueAtTime(0, at);
+    envelope.gain.linearRampToValueAtTime(1, at + 0.005);
+    envelope.gain.setValueAtTime(1, at + BEEP_LENGTH - 0.02);
+    envelope.gain.linearRampToValueAtTime(0, at + BEEP_LENGTH);
+    tone.connect(envelope).connect(output);
+    tone.start(at);
+    tone.stop(at + BEEP_LENGTH);
+  }
+  // 1 and 2 beeps go on until the panel stops them, more are played once
+  if (count > 2) {
+    playedOnceAt = performance.now();
+    for (const request of requests.values()) if (request.count > 2) request.done = true;
+  }
+}
+
+// Plays the beeps of a keypad. `volume` is 0 to 100. A count of 0 stops them.
+function setBeeps(keypad, count, volume) {
+  const request = requests.get(keypad);
+  if (!(count > 0)) requests.delete(keypad);
+  else if (request?.count === count) request.volume = volume;
+  // Another keypad may just have played the same beeps
+  else requests.set(keypad, { count, volume, done: count > 2 && performance.now() - playedOnceAt < PERIOD_MS });
+
+  const next = loudest().count;
+  if (next && !context) {
+    context = new AudioContext();
+    output = context.createGain();
+    output.connect(context.destination);
+    // Phones only allow sound to start in a tap
+    for (const type of ["pointerup", "keydown"])
+      document.addEventListener(type, () => context.state !== "running" && context.resume().catch(() => {}), true);
+  }
+  // Fewer beeps wait for their turn, so that they don't mix with the ones that are playing
+  if (timer !== undefined && next && next <= playing) return;
+  clearInterval(timer);
+  timer = next ? window.setInterval(play, PERIOD_MS) : undefined;
+  play();
+}
+return setBeeps;
+})();
 
 class AlarmKeypadCard extends LitElement {
 
@@ -152,9 +236,10 @@ class AlarmKeypadCard extends LitElement {
     </div> <!-- container -->
 </div> <!-- flex_container -->
     </ha-card>
-                <audio id="exitsound1" loop src="${this._soundPath}/1_beep.mp3"></audio>
-                <audio id="exitsound2" loop src="${this._soundPath}/2_beeps.mp3"></audio>
-                <audio id="chime" src="${this._soundPath}/3_beeps.mp3"></audio>
+    ${this._soundPath ? html`
+      <audio id="exitsound1" loop src="${this._soundPath}/1_beep.mp3"></audio>
+      <audio id="exitsound2" loop src="${this._soundPath}/2_beeps.mp3"></audio>
+      <audio id="chime" src="${this._soundPath}/3_beeps.mp3"></audio>` : ''}
     `;
 
   }
@@ -266,7 +351,7 @@ class AlarmKeypadCard extends LitElement {
       this._vibrate=(config.vibration_duration != null)?config.vibration_duration:5;
       this._sound=(config.sound != null)?config.sound:true;
       this._soundVolume=(config.sound_volume != null)?Number(config.sound_volume):100;
-      this._soundPath=(config.sound_path != null)?config.sound_path:"/local";
+      this._soundPath=config.sound_path;
 
       for (const name of this._styleNames) this.style.removeProperty(name);
       this._styleNames = Object.keys(config.style || {}).filter((name) => config.style[name] != null);
@@ -296,8 +381,14 @@ class AlarmKeypadCard extends LitElement {
     this._soundCount = count;
     if (count == 0) return;
 
+    if (!this._soundPath) return setBeeps(this, count, this._soundVolume >= 0 ? this._soundVolume : 100);
+
     const id = count == 1 ? "exitsound1" : count == 2 ? "exitsound2" : "chime";
     const sound = this.shadowRoot.getElementById(id);
+    if (!sound) {
+        this._soundCount = 0; // sound_path was just set: try again on the next update
+        return;
+    }
     sound.volume = this._soundVolume >= 0 && this._soundVolume <= 100 ? this._soundVolume / 100 : 1;
     const promise = sound.play();
     if (promise !== undefined) {
@@ -312,8 +403,10 @@ class AlarmKeypadCard extends LitElement {
   }
 
   stopSounds() {
+    setBeeps(this, 0, 0);
     for (const id of ["exitsound1", "exitsound2", "chime"]) {
         const sound = this.shadowRoot.getElementById(id);
+        if (!sound) continue;
         sound.pause();
         sound.currentTime = 0;
     }
@@ -443,12 +536,12 @@ _isObject(obj) {
       service_type: "Action domain (esphome or mqtt)", service: "Action name, or topic for mqtt",
       sensor_ready: "Ready sensor", sensor_armed: "Armed sensor", sensor_chime: "Chime sensor",
       sensor_trouble: "Trouble sensor", sensor_ac: "AC power sensor",
-      sound: "Play beeps", sound_volume: "Beep volume", sound_path: "Folder of the beep files",
+      sound: "Play beeps", sound_volume: "Beep volume", sound_path: "Folder of your own beep files",
       vibration_duration: "Vibration when a key is pressed", style: "Colors",
     };
     const helpers = {
       sensor_chime: "The chime icon is hidden without it", sound: "On unless you turn it off",
-      sound_path: "/local unless you change it", vibration_duration: "0 turns it off",
+      sound_path: "Only needed to use your own 1_beep.mp3, 2_beeps.mp3 and 3_beeps.mp3", vibration_duration: "0 turns it off",
     };
     return {
       schema: [
