@@ -207,7 +207,7 @@ alarm_control_panel:
 ```	 
 
 ## Custom Alarm Panel Card
-I've added a sample lovelace alarm-panel card copied from the repository at https://github.com/GalaxyGateway/HA-Cards. I've customized it to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` and `*.mp3` files from the ha_keypad_card folder into the `/config/www` directory of your homeassistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
+I've added a sample lovelace alarm-panel card copied from the repository at https://github.com/GalaxyGateway/HA-Cards. I've customized it to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` and `*.mp3` files from the ha_cards folder into the `/config/www` directory of your homeassistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
 Add a reference to alarm-keypad-card.js in Lovelace. There’s two ways to do that:<br>
 1. Using UI:  go to settings (cog icon bottom left in sidebar menu), click on 'dashboards', click on top right 3 dots option then on Resources,
   bottom right 'add resource' option, in window, paste the url as '/local/alarm-keypad-card.js?id=1', select javascript module.
@@ -220,6 +220,23 @@ resources:
   type: module
 ```
 *** NOTE *** :  Every time you update this file, you will need to increase the id=xx number in the url by 1 in order to force the browser to reload it.
+
+### Card options
+
+The card has a visual editor in Home Assistant. These options are not needed, but can be useful:
+
+| Option | Default | Use |
+|---|---|---|
+| `sound` | `true` | Set to `false` to silence the beeps, for example on the dashboard of your phone |
+| `sound_volume` | `100` | Volume of the beeps in percent. iPhones and iPads ignore it |
+| `sound_path` | `/local` | Folder of the `*_beep*.mp3` files, if they are not directly in `/config/www` |
+| `vibration_duration` | `5` | Vibration in milliseconds when a key is pressed. `0` turns it off |
+| `scale` | `1` | Size of the card |
+| `confirm_A` to `confirm_H` | `false` | Ask for confirmation before a button sends its command (only for `alarm-keypad-card`) |
+
+A question mark instead of a status icon means that Home Assistant has no data for that sensor, usually because the ESP is offline.
+
+There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. Its default configuration finds the sensors by itself, and its keys need no configuration.
 
 ### Panel Card example
 	
@@ -265,7 +282,7 @@ style:
   "--buttontextcolordark": var(--primary-color)
   "--buttonhovercolordark": var(--outline-hover-color)
   "--buttonactivecolordark": var(--secondary-text-color)
-  "--sensorlabelcolordark": var(--accent-color));
+  "--sensorlabelcolordark": var(--accent-color)
   "--buttonfocuscolordark": var(--outline-color)
   "--sensoroffcolordark": var(--disabled-text-color)
   "--bordercolordark": var(--disabled-color)
@@ -273,7 +290,7 @@ style:
   "--sensoroffcolorlight": var(--disabled-text-color)
   "--lcdbgcolorlight": "#859c99"
   "--lcdtextcolorlight": "#222"
-  "--sensorlabelcolorlight": var(--accent-color));
+  "--sensorlabelcolorlight": var(--accent-color)
   "--buttonbgcolorlight": var(--input-fill-color)
   "--buttontextcolorlight": var(--primary-color)
   "--buttonhovercolorlight": var(--outline-hover-color)
@@ -355,7 +372,7 @@ text_9: NIGHT
 text_star: SELECT
 text_pound: ENTER
 text_0: ""
-beep: binary_sensor.dscalarm_bp_1
+beep: sensor.dscalarm_bp_1
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -365,11 +382,9 @@ button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
 scale: 1
-left_buttons: false
+button_left: false
 view_bottom: true
-
-	
-```	
+```
 
 ## GPIO sensors on the ESP32
 

@@ -121,7 +121,7 @@ text_9: NIGHT
 text_star: SELECT
 text_pound: ENTER
 text_0: ""
-beep: binary_sensor.dscalarm_beeps
+beep: sensor.dscalarm_beeps_partition_1
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -172,64 +172,62 @@ button_E: ""
 button_F: <
 button_G: ">"
 button_H: ""
+# The topic is DSC/Set for the Arduino example and <name of the device>/alarm/set for ESPHome.
+# Keep the partition number out of quotes, or the default partition is used.
 cmd_A:
   topic: DSC/Set
-  payload: '{"keys":"/S","partition":"1"}'
+  payload: '{"keys":"S","partition":1}'
 cmd_B:
   topic: DSC/Set
-  payload: '{"keys":"/W","partition":"1"}'
+  payload: '{"keys":"W","partition":1}'
 cmd_C:
   topic: DSC/Set
-  payload: '{"keys":"1234","partition":"1"}'
+  payload: '{"keys":"N","partition":1}'
 cmd_D:
   topic: DSC/Set
-  payload: '{"keys":"/1N","partition":"1"}'
-cmd_E:
-  keys: null
-cmd_H:
-  keys: null
+  payload: '{"keys":"C","partition":1}'
 cmd_F:
   topic: DSC/Set
-  payload: '{"keys":"<","partition":"1"}'
+  payload: '{"keys":"<","partition":1}'
 cmd_G:
   topic: DSC/Set
-  payload: '{"keys":">","partition":"1"}'
+  payload: '{"keys":">","partition":1}'
 key_0:
   topic: DSC/Set
-  payload: '{"keys":"0","partition":"1"}'
+  payload: '{"keys":"0","partition":1}'
 key_1:
   topic: DSC/Set
-  payload: '{"keys":"1","partition":"1"}'
+  payload: '{"keys":"1","partition":1}'
 key_2:
   topic: DSC/Set
-  payload: '{"keys":"2","partition":"1"}'
+  payload: '{"keys":"2","partition":1}'
 key_3:
   topic: DSC/Set
-  payload: '{"keys":"3","partition":"1"}'
+  payload: '{"keys":"3","partition":1}'
 key_4:
   topic: DSC/Set
-  payload: '{"keys":"4","partition":"1"}'
+  payload: '{"keys":"4","partition":1}'
 key_5:
   topic: DSC/Set
-  payload: '{"keys":"5","partition":"1"}'
+  payload: '{"keys":"5","partition":1}'
 key_6:
   topic: DSC/Set
-  payload: '{"keys":"6","partition":"1"}'
+  payload: '{"keys":"6","partition":1}'
 key_7:
   topic: DSC/Set
-  payload: '{"keys":"7","partition":"1"}'
+  payload: '{"keys":"7","partition":1}'
 key_8:
   topic: DSC/Set
-  payload: '{"keys":"8","partition":"1"}'
+  payload: '{"keys":"8","partition":1}'
 key_9:
   topic: DSC/Set
-  payload: '{"keys":"9","partition":"1"}'
+  payload: '{"keys":"9","partition":1}'
 key_star:
   topic: DSC/Set
-  payload: '{"keys":"*","partition":"1"}'
+  payload: '{"keys":"*","partition":1}'
 key_pound:
   topic: DSC/Set
-  payload: '{"keys":"#","partition":"1"}'
+  payload: '{"keys":"#","partition":1}'
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -241,7 +239,6 @@ button_disabled_H: true
 view_bottom: true
 scale: 1
 view_status_2: false
-view_bottom: true
 button_left: false
 vibration_duration: 5
 

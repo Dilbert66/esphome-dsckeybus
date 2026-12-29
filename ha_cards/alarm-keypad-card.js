@@ -1,307 +1,144 @@
-console.info("%c  ALARM-KEYPAD-CARD %c v0.4.6 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  ALARM-KEYPAD-CARD %c v0.5.0 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
-import {
-    LitElement,
-    html,
-    css,
-} from "https://unpkg.com/lit-element@4.0.0/lit-element.js?module";
+// Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
+// From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
+const { LitElement, html, css, nothing } = (() => {
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t=globalThis,s=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,i=Symbol(),e=new WeakMap;class h{constructor(t,s,e){if(this._$cssResult$=!0,e!==i)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=s}get styleSheet(){let t=this.i;const i=this.t;if(s&&void 0===t){const s=void 0!==i&&1===i.length;s&&(t=e.get(i)),void 0===t&&((this.i=t=new CSSStyleSheet).replaceSync(this.cssText),s&&e.set(i,t))}return t}toString(){return this.cssText}}const o=t=>new h("string"==typeof t?t:t+"",void 0,i),r=(t,...s)=>{const e=1===t.length?t[0]:s.reduce(((s,i,e)=>s+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+t[e+1]),t[0]);return new h(e,t,i)},n=(i,e)=>{if(s)i.adoptedStyleSheets=e.map((t=>t instanceof CSSStyleSheet?t:t.styleSheet));else for(const s of e){const e=document.createElement("style"),h=t.litNonce;void 0!==h&&e.setAttribute("nonce",h),e.textContent=s.cssText,i.appendChild(e)}},c=s?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let s="";for(const i of t.cssRules)s+=i.cssText;return o(s)})(t):t
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */,{is:a,defineProperty:l,getOwnPropertyDescriptor:u,getOwnPropertyNames:d,getOwnPropertySymbols:f,getPrototypeOf:p}=Object,v=globalThis,m=v.trustedTypes,y=m?m.emptyScript:"",g=v.reactiveElementPolyfillSupport,_=(t,s)=>t,b={toAttribute(t,s){switch(s){case Boolean:t=t?y:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t)}catch(t){i=null}}return i}},S=(t,s)=>!a(t,s),w={attribute:!0,type:String,converter:b,reflect:!1,useDefault:!1,hasChanged:S};Symbol.metadata??=Symbol("metadata"),v.litPropertyMetadata??=new WeakMap;class $ extends HTMLElement{static addInitializer(t){this.o(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this.u&&[...this.u.keys()]}static createProperty(t,s=w){if(s.state&&(s.attribute=!1),this.o(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=!0),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),e=this.getPropertyDescriptor(t,i,s);void 0!==e&&l(this.prototype,t,e)}}static getPropertyDescriptor(t,s,i){const{get:e,set:h}=u(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t}};return{get:e,set(s){const o=e?.call(this);h?.call(this,s),this.requestUpdate(t,o,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??w}static o(){if(this.hasOwnProperty(_("elementProperties")))return;const t=p(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(_("finalized")))return;if(this.finalized=!0,this.o(),this.hasOwnProperty(_("properties"))){const t=this.properties,s=[...d(t),...f(t)];for(const i of s)this.createProperty(i,t[i])}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i)}this.u=new Map;for(const[t,s]of this.elementProperties){const i=this.p(t,s);void 0!==i&&this.u.set(i,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){const s=[];if(Array.isArray(t)){const i=new Set(t.flat(1/0).reverse());for(const t of i)s.unshift(c(t))}else void 0!==t&&s.push(c(t));return s}static p(t,s){const i=s.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this.v=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this.m=null,this._()}_(){this.S=new Promise((t=>this.enableUpdating=t)),this._$AL=new Map,this.$(),this.requestUpdate(),this.constructor.l?.forEach((t=>t(this)))}addController(t){(this.P??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this.P?.delete(t)}$(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this.v=t)}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return n(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this.P?.forEach((t=>t.hostConnected?.()))}enableUpdating(t){}disconnectedCallback(){this.P?.forEach((t=>t.hostDisconnected?.()))}attributeChangedCallback(t,s,i){this._$AK(t,i)}C(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor.p(t,i);if(void 0!==e&&!0===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:b).toAttribute(s,i.type);this.m=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this.m=null}}_$AK(t,s){const i=this.constructor,e=i.u.get(t);if(void 0!==e&&this.m!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:b;this.m=e;const o=h.fromAttribute(s,t.type);this[e]=o??this.T?.get(e)??o,this.m=null}}requestUpdate(t,s,i){if(void 0!==t){const e=this.constructor,h=this[t];if(i??=e.getPropertyOptions(t),!((i.hasChanged??S)(h,s)||i.useDefault&&i.reflect&&h===this.T?.get(t)&&!this.hasAttribute(e.p(t,i))))return;this.M(t,s,i)}!1===this.isUpdatePending&&(this.S=this.k())}M(t,s,{useDefault:i,reflect:e,wrapped:h},o){i&&!(this.T??=new Map).has(t)&&(this.T.set(t,o??s??this[t]),!0!==h||void 0!==o)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),!0===e&&this.m!==t&&(this.A??=new Set).add(t))}async k(){this.isUpdatePending=!0;try{await this.S}catch(t){Promise.reject(t)}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this.v){for(const[t,s]of this.v)this[t]=s;this.v=void 0}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];!0!==t||this._$AL.has(s)||void 0===e||this.M(s,void 0,i,e)}}let t=!1;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this.P?.forEach((t=>t.hostUpdate?.())),this.update(s)):this.U()}catch(s){throw t=!1,this.U(),s}t&&this._$AE(s)}willUpdate(t){}_$AE(t){this.P?.forEach((t=>t.hostUpdated?.())),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}U(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this.S}shouldUpdate(t){return!0}update(t){this.A&&=this.A.forEach((t=>this.C(t,this[t]))),this.U()}updated(t){}firstUpdated(t){}}$.elementStyles=[],$.shadowRootOptions={mode:"open"},$[_("elementProperties")]=new Map,$[_("finalized")]=new Map,g?.({ReactiveElement:$}),(v.reactiveElementVersions??=[]).push("2.1.1");
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const P=globalThis,C=P.trustedTypes,T=C?C.createPolicy("lit-html",{createHTML:t=>t}):void 0,M="$lit$",x=`lit$${Math.random().toFixed(9).slice(2)}$`,k="?"+x,A=`<${k}>`,E=document,U=()=>E.createComment(""),N=t=>null===t||"object"!=typeof t&&"function"!=typeof t,O=Array.isArray,R=t=>O(t)||"function"==typeof t?.[Symbol.iterator],z="[ \t\n\f\r]",V=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,D=/-->/g,L=/>/g,j=RegExp(`>|${z}(?:([^\\s"'>=/]+)(${z}*=${z}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),I=/'/g,H=/"/g,B=/^(?:script|style|textarea|title)$/i,W=t=>(s,...i)=>({_$litType$:t,strings:s,values:i}),q=W(1),J=W(2),Z=W(3),F=Symbol.for("lit-noChange"),G=Symbol.for("lit-nothing"),K=new WeakMap,Q=E.createTreeWalker(E,129);function X(t,s){if(!O(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==T?T.createHTML(s):s}const Y=(t,s)=>{const i=t.length-1,e=[];let h,o=2===s?"<svg>":3===s?"<math>":"",r=V;for(let s=0;s<i;s++){const i=t[s];let n,c,a=-1,l=0;for(;l<i.length&&(r.lastIndex=l,c=r.exec(i),null!==c);)l=r.lastIndex,r===V?"!--"===c[1]?r=D:void 0!==c[1]?r=L:void 0!==c[2]?(B.test(c[2])&&(h=RegExp("</"+c[2],"g")),r=j):void 0!==c[3]&&(r=j):r===j?">"===c[0]?(r=h??V,a=-1):void 0===c[1]?a=-2:(a=r.lastIndex-c[2].length,n=c[1],r=void 0===c[3]?j:'"'===c[3]?H:I):r===H||r===I?r=j:r===D||r===L?r=V:(r=j,h=void 0);const u=r===j&&t[s+1].startsWith("/>")?" ":"";o+=r===V?i+A:a>=0?(e.push(n),i.slice(0,a)+M+i.slice(a)+x+u):i+x+(-2===a?s:u)}return[X(t,o+(t[i]||"<?>")+(2===s?"</svg>":3===s?"</math>":"")),e]};class tt{constructor({strings:t,_$litType$:s},i){let e;this.parts=[];let h=0,o=0;const r=t.length-1,n=this.parts,[c,a]=Y(t,s);if(this.el=tt.createElement(c,i),Q.currentNode=this.el.content,2===s||3===s){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(e=Q.nextNode())&&n.length<r;){if(1===e.nodeType){if(e.hasAttributes())for(const t of e.getAttributeNames())if(t.endsWith(M)){const s=a[o++],i=e.getAttribute(t).split(x),r=/([.?@])?(.*)/.exec(s);n.push({type:1,index:h,name:r[2],strings:i,ctor:"."===r[1]?ot:"?"===r[1]?rt:"@"===r[1]?nt:ht}),e.removeAttribute(t)}else t.startsWith(x)&&(n.push({type:6,index:h}),e.removeAttribute(t));if(B.test(e.tagName)){const t=e.textContent.split(x),s=t.length-1;if(s>0){e.textContent=C?C.emptyScript:"";for(let i=0;i<s;i++)e.append(t[i],U()),Q.nextNode(),n.push({type:2,index:++h});e.append(t[s],U())}}}else if(8===e.nodeType)if(e.data===k)n.push({type:2,index:h});else{let t=-1;for(;-1!==(t=e.data.indexOf(x,t+1));)n.push({type:7,index:h}),t+=x.length-1}h++}}static createElement(t,s){const i=E.createElement("template");return i.innerHTML=t,i}}function st(t,s,i=t,e){if(s===F)return s;let h=void 0!==e?i.N?.[e]:i.O;const o=N(s)?void 0:s._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(!1),void 0===o?h=void 0:(h=new o(t),h._$AT(t,i,e)),void 0!==e?(i.N??=[])[e]=h:i.O=h),void 0!==h&&(s=st(t,h._$AS(t,s.values),h,e)),s}class it{constructor(t,s){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=s}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}R(t){const{el:{content:s},parts:i}=this._$AD,e=(t?.creationScope??E).importNode(s,!0);Q.currentNode=e;let h=Q.nextNode(),o=0,r=0,n=i[0];for(;void 0!==n;){if(o===n.index){let s;2===n.type?s=new et(h,h.nextSibling,this,t):1===n.type?s=new n.ctor(h,n.name,n.strings,this,t):6===n.type&&(s=new ct(h,this,t)),this._$AV.push(s),n=i[++r]}o!==n?.index&&(h=Q.nextNode(),o++)}return Q.currentNode=E,e}V(t){let s=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(t,i,s),s+=i.strings.length-2):i._$AI(t[s])),s++}}class et{get _$AU(){return this._$AM?._$AU??this.D}constructor(t,s,i,e){this.type=2,this._$AH=G,this._$AN=void 0,this._$AA=t,this._$AB=s,this._$AM=i,this.options=e,this.D=e?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const s=this._$AM;return void 0!==s&&11===t?.nodeType&&(t=s.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,s=this){t=st(this,t,s),N(t)?t===G||null==t||""===t?(this._$AH!==G&&this._$AR(),this._$AH=G):t!==this._$AH&&t!==F&&this.L(t):void 0!==t._$litType$?this.j(t):void 0!==t.nodeType?this.I(t):R(t)?this.H(t):this.L(t)}B(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}I(t){this._$AH!==t&&(this._$AR(),this._$AH=this.B(t))}L(t){this._$AH!==G&&N(this._$AH)?this._$AA.nextSibling.data=t:this.I(E.createTextNode(t)),this._$AH=t}j(t){const{values:s,_$litType$:i}=t,e="number"==typeof i?this._$AC(t):(void 0===i.el&&(i.el=tt.createElement(X(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===e)this._$AH.V(s);else{const t=new it(e,this),i=t.R(this.options);t.V(s),this.I(i),this._$AH=t}}_$AC(t){let s=K.get(t.strings);return void 0===s&&K.set(t.strings,s=new tt(t)),s}H(t){O(this._$AH)||(this._$AH=[],this._$AR());const s=this._$AH;let i,e=0;for(const h of t)e===s.length?s.push(i=new et(this.B(U()),this.B(U()),this,this.options)):i=s[e],i._$AI(h),e++;e<s.length&&(this._$AR(i&&i._$AB.nextSibling,e),s.length=e)}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(!1,!0,s);t!==this._$AB;){const s=t.nextSibling;t.remove(),t=s}}setConnected(t){void 0===this._$AM&&(this.D=t,this._$AP?.(t))}}class ht{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,s,i,e,h){this.type=1,this._$AH=G,this._$AN=void 0,this.element=t,this.name=s,this._$AM=e,this.options=h,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=G}_$AI(t,s=this,i,e){const h=this.strings;let o=!1;if(void 0===h)t=st(this,t,s,0),o=!N(t)||t!==this._$AH&&t!==F,o&&(this._$AH=t);else{const e=t;let r,n;for(t=h[0],r=0;r<h.length-1;r++)n=st(this,e[i+r],s,r),n===F&&(n=this._$AH[r]),o||=!N(n)||n!==this._$AH[r],n===G?t=G:t!==G&&(t+=(n??"")+h[r+1]),this._$AH[r]=n}o&&!e&&this.W(t)}W(t){t===G?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class ot extends ht{constructor(){super(...arguments),this.type=3}W(t){this.element[this.name]=t===G?void 0:t}}class rt extends ht{constructor(){super(...arguments),this.type=4}W(t){this.element.toggleAttribute(this.name,!!t&&t!==G)}}class nt extends ht{constructor(t,s,i,e,h){super(t,s,i,e,h),this.type=5}_$AI(t,s=this){if((t=st(this,t,s,0)??G)===F)return;const i=this._$AH,e=t===G&&i!==G||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,h=t!==G&&(i===G||e);e&&this.element.removeEventListener(this.name,this,i),h&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class ct{constructor(t,s,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=s,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){st(this,t)}}const at={q:M,J:x,Z:k,F:1,G:Y,K:it,X:R,Y:st,tt:et,st:ht,it:rt,et:nt,ht:ot,ot:ct},lt=P.litHtmlPolyfillSupport;lt?.(tt,et),(P.litHtmlVersions??=[]).push("3.3.1");const ut=(t,s,i)=>{const e=i?.renderBefore??s;let h=e._$litPart$;if(void 0===h){const t=i?.renderBefore??null;e._$litPart$=h=new et(s.insertBefore(U(),t),t,void 0,i??{})}return h._$AI(t),h},dt=globalThis;
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */class ft extends ${constructor(){super(...arguments),this.renderOptions={host:this},this.rt=void 0}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const s=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this.rt=ut(s,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this.rt?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this.rt?.setConnected(!1)}render(){return F}}ft._$litElement$=!0,ft["finalized"]=!0,dt.litElementHydrateSupport?.({LitElement:ft});const pt=dt.litElementPolyfillSupport;pt?.({LitElement:ft});const vt={_$AK:(t,s,i)=>{t._$AK(s,i)},_$AL:t=>t._$AL};(dt.litElementVersions??=[]).push("4.2.1");
+/**
+ * @license
+ * Copyright 2022 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const mt=!1;
+return { LitElement: ft, html: q, css: r, nothing: G };
+})();
+// End of Lit
 
+const FUNCTION_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const DIGIT_KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "#"];
+
+// "*" and "#" are called "star" and "pound" in the configuration
+const configName = (key) => ({ "*": "star", "#": "pound" })[key] || key;
+
+const isOn = (sensor) => sensor.state.toLowerCase() == "on" || sensor.state == "1";
+const hasNoData = (sensor) => !sensor || sensor.state == "unavailable" || sensor.state == "unknown";
 
 class AlarmKeypadCard extends LitElement {
 
-_rendered=false;
-_soundCount=0;
+    _rendered = false;
+    _soundCount = 0;
+    _beeps = 0;
+    _watched = [];
+    _styleNames = [];
 
     render() {
-    this._rendered=true;
+        if (!this._config) return nothing;
+        this._rendered = true;
+        const c = this._config;
+        const soundPath = c.sound_path ?? "/local";
+        const functionColumn = this._column(["A", "B", "C", "D"], "H");
         return html`
-   <ha-card header="${this._title}" color-scheme="${this._scheme}">
-        <div id="zoom" class='flex-container'  style="${this._scale}" @click="${this.stopPropagation}">
-                 ${this._title ? "" : html`<div class=separarator></div>`}
-              <div class='keypad'>
-                ${this._view_display ? html`
-                  <div class="keypad_display">
-                    <div class="display_line" id="display_line1">${this._line1}</div>
-                    <div class="display_line" id="display_line2">${this._line2}</div>
-                    <div class="display_line" id="beep_line">${this._beeps}</div>
-                  </div>`: ''}
-
-
-                ${this._view_status ? html`
-                <div class='pad icon_row'>
-                    <div class='mdc-button mdc-icon' style='color:${this._status_A_state};'><div class="icon-label">${this._status_A}</div>
-                        <ha-icon  id="icon-a" icon="${this._iconA}"  />
-                    </div>
-                    <div class='mdc-button  mdc-icon' style='color:${this._status_B_state};'><div class="icon-label">${this._status_B}</div>
-                        <ha-icon id="icon-b" icon="${this._iconB}"/>
-                    </div>
-                    <div class='mdc-button  mdc-icon' style='color:${this._status_C_state};'><div class="icon-label">${this._status_C}</div>
-                        <ha-icon id="icon-c" icon="${this._iconC}"/>
-                    </div>
-                    <div class='mdc-button mdc-icon' style='color:${this._status_D_state};'><div class="icon-label">${this._status_D}</div>
-                        <ha-icon id="icon-d" icon="${this._iconD}"/>
-                    </div>                    
-                </div>`: ''}
-                
-
-                ${this._view_status2 ? html`
-                <div class='pad icon-row'>
-                    <div class='mdc-button  mdc-icon' style='color:${this._status_E_state};'><div class="icon-label">${this._status_E}</div>
-                        <ha-icon id="icon-e" icon="${this._iconE}"/>
-                    </div>
-  
-                    <div class='mdc-button  mdc-icon' style='color:${this._status_F_state};'><div class="icon-label">${this._status_F}</div>
-                        <ha-icon id="icon-f" icon="${this._iconF}"/>
-                    </div>
-
-                    <div class='mdc-button  mdc-icon' style='color:${this._status_G_state};'><div class="icon-label">${this._status_G}</div>
-                        <ha-icon id="icon-g" icon="${this._iconG}"/>
-                    </div>
-                    <div class='mdc-button mdc-icon' style='color:${this._status_H_state};'><div class="icon-label">${this._status_H}</div>
-                        <ha-icon id="icon-h" icon="${this._iconH}"/>
-                    </div>                    
-                </div>`: ''}
-
-
-                ${this._view_pad ? html`                
-                  <div class="pad">
-                  
-                ${this._button_left ? html`  
-                    <div>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_A}'
-                         state="A"
-                       @click="${this.setState}"
-                        title='${this._button_A}'>${this._button_A}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_B}'
-                         state="B"
-                       @click="${this.setState}"
-                        title='${this._button_B}'>${this._button_B}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_C}'
-                         state="C"
-                       @click="${this.setState}"
-                        title='${this._button_C}'>${this._button_C}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_D}'
-                         state="D"
-                       @click="${this.setState}"
-                        title='${this._button_D}'>${this._button_D}
-                      </button>
-                     ${this._view_bottom ? html`                       
-                     <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_H}'
-                         state="H"
-                       @click="${this.setState}"
-                        title='${this._button_H}'>${this._button_H}
-                     </button>`: ''}
-                    </div>`: ''}    
-                    
-                    <div>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="1"
-                       @click="${this.setState}"
-                        title='1'>1<div class="keypad_cmd_text">${this._text_1}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="4"
-                       @click="${this.setState}"
-                        title='4'>4<div class="keypad_cmd_text">${this._text_4}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="7"
-                       @click="${this.setState}"
-                        title='7'>7<div class="keypad_cmd_text">${this._text_7}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="*"
-                       @click="${this.setState}"
-                        title='*'>*<div class="keypad_cmd_text">${this._text_star}</div>
-                      </button>
-
-                     ${this._view_bottom ? html`   
-                     <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_E}'
-                         state="E"
-                       @click="${this.setState}"
-                        title='${this._button_E}'>${this._button_E}
-                     </button>`: ''}
-                      
-                    </div>
-
-                    <div>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="2"
-                       @click="${this.setState}"
-                        title='2'>2<div class="keypad_cmd_text">${this._text_2}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="5"
-                       @click="${this.setState}"
-                        title='5'>5<div class="keypad_cmd_text">${this._text_5}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="8"
-                       @click="${this.setState}"
-                        title='8'>8<div class="keypad_cmd_text">${this._text_8}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="0"
-                       @click="${this.setState}"
-                        title='0'>0<div class="keypad_cmd_text">${this._text_0}</div>
-                      </button>
-
-                     ${this._view_bottom ? html`                       
-                     <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_F}'
-                         state="F"
-                       @click="${this.setState}"
-                        title='${this._button_F}'>${this._button_F}
-                     </button>`: ''}
-                    </div>
-
-                    <div>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="3"
-                       @click="${this.setState}"
-                        title='3'>3<div class="keypad_cmd_text">${this._text_3}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="6"
-                       @click="${this.setState}"
-                        title='6'>6<div class="keypad_cmd_text">${this._text_6}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="9"
-                       @click="${this.setState}"
-                        title='9'>9<div class="keypad_cmd_text">${this._text_9}</div>
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined'
-                         state="#"
-                       @click="${this.setState}"
-                        title='#'>#<div class="keypad_cmd_text">${this._text_pound}</div>
-                      </button>
-                      ${this._view_bottom ? html`                      
-                     <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_G}'
-                         state="G"
-                       @click="${this.setState}"
-                        title='${this._button_G}'>${this._button_G}
-                      </button>`: ''}
-                   
-                    </div>
-                   ${this._button_left ? '' : html`  
-                    <div>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_A}'
-                         state="A"
-                       @click="${this.setState}"
-                        title='${this._button_A}'>${this._button_A}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_B}'
-                         state="B"
-                       @click="${this.setState}"
-                        title='${this._button_B}'>${this._button_B}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_C}'
-                         state="C"
-                       @click="${this.setState}"
-                        title='${this._button_C}'>${this._button_C}
-                      </button>
-                      <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_D}'
-                         state="D"
-                       @click="${this.setState}"
-                        title='${this._button_D}'>${this._button_D}
-                      </button>
-                     ${this._view_bottom ? html`                       
-                     <button
-                        class='mdc-button mdc-button--outlined${this._button_disabled_H}'
-                         state="H"
-                       @click="${this.setState}"
-                        title='${this._button_H}'>${this._button_H}
-                     </button>`: ''}
-                     
-                    </div>`}
-                    
-                </div>`: ''}
-              </div> <!--keypad -->
-      </div>   <!-- zoom -->
-    </ha-card>
-                <audio id="exitsound1" loop>
-                  <source src="/local/1_beep.mp3" type="audio/mpeg">
-                </audio>
-                <audio id="exitsound2" loop>
-                  <source src="/local/2_beeps.mp3" type="audio/mpeg">
-                </audio>
-                <audio id="chime">
-                  <source src="/local/3_beeps.mp3" type="audio/mpeg">
-                </audio>
-    `;
-
+            <ha-card header="${c.title}" color-scheme="${this._scheme}">
+              <div id="zoom" class="flex-container" style="${c.scale != null ? "zoom: " + c.scale + ";" : ""}" @click="${this.stopPropagation}">
+                ${c.title ? "" : html`<div class="separator"></div>`}
+                <div class="keypad">
+                  ${c.view_display ?? true ? html`
+                    <div class="keypad_display">
+                      <div class="display_line" id="display_line1">${this._line(c.disp_line1, "Not connected")}</div>
+                      <div class="display_line" id="display_line2">${this._line(c.disp_line2, "")}</div>
+                      <div class="display_line" id="beep_line">${this._beeps > 0 ? "*** " + this._beeps + " beep(s) ***" : ""}</div>
+                    </div>` : ""}
+                  ${c.view_status ?? true ? this._statusRow(["A", "B", "C", "D"]) : ""}
+                  ${c.view_status_2 ?? false ? this._statusRow(["E", "F", "G", "H"]) : ""}
+                  ${c.view_pad ?? true ? html`
+                    <div class="pad">
+                      ${c.button_left ? functionColumn : ""}
+                      ${this._column(["1", "4", "7", "*"], "E")}
+                      ${this._column(["2", "5", "8", "0"], "F")}
+                      ${this._column(["3", "6", "9", "#"], "G")}
+                      ${c.button_left ? "" : functionColumn}
+                    </div>` : ""}
+                </div>
+              </div>
+            </ha-card>
+            <audio id="exitsound1" loop src="${soundPath}/1_beep.mp3"></audio>
+            <audio id="exitsound2" loop src="${soundPath}/2_beeps.mp3"></audio>
+            <audio id="chime" src="${soundPath}/3_beeps.mp3"></audio>
+        `;
     }
 
+    _statusRow(names) {
+        return html`<div class="pad">${names.map((name) => this._status(name))}</div>`;
+    }
 
+    // The icon is a question mark while there is no data, so that an offline panel does not look disarmed
+    _status(name) {
+        const c = this._config;
+        const id = c["sensor_" + name];
+        const sensor = this._hass?.states[id];
+        let icon = "";
+        let color = "";
+        let title = "";
+        if (id && hasNoData(sensor)) {
+            icon = "mdi:help-circle-outline";
+            title = "No data";
+        } else if (id && isOn(sensor)) {
+            icon = c["status_" + name + "_on_icon"] ?? "mdi:check-circle-outline";
+            color = c["status_" + name + "_color"] ?? "green";
+        } else if (id) {
+            icon = c["status_" + name + "_off_icon"] ?? "mdi:circle-outline";
+        }
+        return html`
+            <div class="mdc-button mdc-icon" style="color:${color};" title="${title}">
+              <div class="icon-label">${c["status_" + name] ?? ""}</div>
+              <ha-icon id="icon-${name.toLowerCase()}" icon="${icon}"></ha-icon>
+            </div>`;
+    }
 
-    static get properties() {
-        return {
-            _config: Object,
-            _title: String,
-            _scheme: String,
-            _kpdline1: {
-                type: Object,
-            },
-            _kpdline2: {
-                type: Object,
-            },
-            _kpdbeep: {
-                type: Object,
-            },
-            _kpda: {
-                type: Object,
-            },
-            _kpdb: {
-                type: Object,
-            },
-            _kpdc: {
-                type: Object,
-            },
-            _kpdd: {
-                type: Object,
-            },
-            _kpde: {
-                type: Object,
-            },
-            _kpdf: {
-                type: Object,
-            },
-            _kpdg: {
-                type: Object,
-            },
-            _kpdh: {
-                type: Object,
-            },
+    _column(keys, bottomKey) {
+        const all = this._config.view_bottom ? [...keys, bottomKey] : keys;
+        return html`<div>${all.map((key) => this._button(key))}</div>`;
+    }
 
+    _button(key) {
+        const isFunction = FUNCTION_KEYS.includes(key);
+        const label = isFunction ? this._config["button_" + key] ?? key : key;
+        return html`
+            <button type="button" class="mdc-button mdc-button--outlined${this._isDisabled(key) ? " disabled" : ""}"
+              state="${key}" title="${label}" @click="${this.setState}"
+              >${label}${isFunction ? "" : html`<div class="keypad_cmd_text">${this._config["text_" + configName(key)] ?? ""}</div>`}</button>`;
+    }
 
-        };
+    _isDisabled(key) {
+        return FUNCTION_KEYS.includes(key) &&
+            Boolean(this._config["button_disabled_" + key] || this._config["cmd_" + key] == "disabled");
+    }
+
+    _line(id, offlineText) {
+        const sensor = this._hass?.states[id];
+        if (hasNoData(sensor)) return offlineText;
+        return sensor.state.replace(/[èé]/g, "e");
     }
 
     setConfig(config) {
@@ -310,483 +147,301 @@ _soundCount=0;
         if (!config.service_type) throw new Error('You need to define a service type');
         if (!config.service) throw new Error('You need to define a keypad service');
         this._config = config;
-        this._title = config.title;
-        this._view_display = (config.view_display != null) ? config.view_display : true;
-        this._kpdservice = config.service;
-        this._kpdservicetype = config.service_type;
-        this._view_pad = (config.view_pad != null) ? config.view_pad : true;
-        this._button_left = (config.button_left != null) ? config.button_left : false;
-        this._view_bottom = (config.view_bottom != null) ? config.view_bottom : false;
-        this._view_status = (config.view_status != null) ? config.view_status : true;
-        this._view_status2 = (config.view_status_2 != null) ? config.view_status_2 : false;
-        this._scale = (config.scale != null) ? "zoom: " + config.scale + ";" : "";
 
-        this._button_A = (config.button_A != null) ? config.button_A : "A";
-        this._button_B = (config.button_B != null) ? config.button_B : "B";
-        this._button_C = (config.button_C != null) ? config.button_C : "C";
-        this._button_D = (config.button_D != null) ? config.button_D : "D";
-        this._button_E = (config.button_E != null) ? config.button_E : "E";
-        this._button_F = (config.button_F != null) ? config.button_F : "F";
-        this._button_G = (config.button_G != null) ? config.button_G : "G";
-        this._button_H = (config.button_H != null) ? config.button_H : "H";
+        for (const name of this._styleNames) this.style.removeProperty(name);
+        this._styleNames = Object.keys(config.style || {}).filter((name) => config.style[name] != null);
+        for (const name of this._styleNames) this.style.setProperty(name, String(config.style[name]).replace(/;/g, ""));
 
-        this._cmd_A = (config.cmd_A != null) ? config.cmd_A : "";
-        this._cmd_B = (config.cmd_B != null) ? config.cmd_B : "";
-        this._cmd_C = (config.cmd_C != null) ? config.cmd_C : "";
-        this._cmd_D = (config.cmd_D != null) ? config.cmd_D : "";
-        this._cmd_E = (config.cmd_E != null) ? config.cmd_E : "";
-        this._cmd_F = (config.cmd_F != null) ? config.cmd_F : "";
-        this._cmd_G = (config.cmd_G != null) ? config.cmd_G : "";
-        this._cmd_H = (config.cmd_H != null) ? config.cmd_H : "";
-
-        this._button_disabled_A = (config.button_disabled_A) || this._cmd_A == "disabled" ? " disabled" : "";
-        this._button_disabled_B = (config.button_disabled_B) || this._cmd_B == "disabled" ? " disabled" : "";
-        this._button_disabled_C = (config.button_disabled_C) || this._cmd_C == "disabled" ? " disabled" : "";
-        this._button_disabled_D = (config.button_disabled_D) || this._cmd_D == "disabled" ? " disabled" : "";
-        this._button_disabled_E = (config.button_disabled_E) || this._cmd_E == "disabled" ? " disabled" : "";
-        this._button_disabled_F = (config.button_disabled_F) || this._cmd_F == "disabled" ? " disabled" : "";
-        this._button_disabled_G = (config.button_disabled_G) || this._cmd_G == "disabled" ? " disabled" : "";
-        this._button_disabled_H = (config.button_disabled_H) || this._cmd_H == "disabled" ? " disabled" : "";
-
-        this._status_A = (config.status_A != null) ? config.status_A : "";
-        this._status_B = (config.status_B != null) ? config.status_B : "";
-        this._status_C = (config.status_C != null) ? config.status_C : "";
-        this._status_D = (config.status_D != null) ? config.status_D : "";
-        this._status_E = (config.status_E != null) ? config.status_E : "";
-        this._status_F = (config.status_F != null) ? config.status_F : "";
-        this._status_G = (config.status_G != null) ? config.status_G : "";
-        this._status_H = (config.status_H != null) ? config.status_H : "";
-
-        this._status_A_on_icon = (config.status_A_on_icon != null) ? config.status_A_on_icon : "mdi:check-circle-outline";
-        this._status_A_off_icon = (config.status_A_off_icon != null) ? config.status_A_off_icon : "mdi:circle-outline";
-        this._status_B_on_icon = (config.status_B_on_icon != null) ? config.status_B_on_icon : "mdi:check-circle-outline";
-        this._status_B_off_icon = (config.status_B_off_icon != null) ? config.status_B_off_icon : "mdi:circle-outline";
-        this._status_C_on_icon = (config.status_C_on_icon != null) ? config.status_C_on_icon : "mdi:check-circle-outline";
-        this._status_C_off_icon = (config.status_C_off_icon != null) ? config.status_C_off_icon : "mdi:circle-outline";
-        this._status_D_on_icon = (config.status_D_on_icon != null) ? config.status_D_on_icon : "mdi:check-circle-outline";
-        this._status_D_off_icon = (config.status_D_off_icon != null) ? config.status_D_off_icon : "mdi:circle-outline";
-        this._status_E_on_icon = (config.status_E_on_icon != null) ? config.status_E_on_icon : "mdi:check-circle-outline";
-        this._status_E_off_icon = (config.status_E_off_icon != null) ? config.status_E_off_icon : "mdi:circle-outline";
-        this._status_F_on_icon = (config.status_F_on_icon != null) ? config.status_F_on_icon : "mdi:check-circle-outline";
-        this._status_F_off_icon = (config.status_F_off_icon != null) ? config.status_F_off_icon : "mdi:circle-outline";
-        this._status_G_on_icon = (config.status_G_on_icon != null) ? config.status_G_on_icon : "mdi:check-circle-outline";
-        this._status_G_off_icon = (config.status_G_off_icon != null) ? config.status_G_off_icon : "mdi:circle-outline";
-        this._status_H_on_icon = (config.status_H_on_icon != null) ? config.status_H_on_icon : "mdi:check-circle-outline";
-        this._status_H_off_icon = (config.status_H_off_icon != null) ? config.status_H_off_icon : "mdi:circle-outline";
-
-        this._status_A_color = (config.status_A_color != null) ? config.status_A_color : "green";
-        this._status_B_color = (config.status_B_color != null) ? config.status_B_color : "green";
-        this._status_C_color = (config.status_C_color != null) ? config.status_C_color : "green";
-        this._status_D_color = (config.status_D_color != null) ? config.status_D_color : "green";
-        this._status_E_color = (config.status_E_color != null) ? config.status_E_color : "green";
-        this._status_F_color = (config.status_F_color != null) ? config.status_F_color : "green";
-        this._status_G_color = (config.status_G_color != null) ? config.status_G_color : "green";
-        this._status_H_color = (config.status_H_color != null) ? config.status_H_color : "green";
-
-        this._confirm_A = (config.confirm_A != null) ? config.confirm_A : false;
-        this._confirm_B = (config.confirm_B != null) ? config.confirm_B : false;
-        this._confirm_C = (config.confirm_C != null) ? config.confirm_C : false;
-        this._confirm_D = (config.confirm_D != null) ? config.confirm_D : false;
-        this._confirm_E = (config.confirm_E != null) ? config.confirm_E : false;
-        this._confirm_F = (config.confirm_F != null) ? config.confirm_F : false;
-        this._confirm_G = (config.confirm_G != null) ? config.confirm_G : false;
-        this._confirm_H = (config.confirm_H != null) ? config.confirm_H : false;
-
-        this._key_0 = (config.key_0 != null) ? config.key_0 : "";
-        this._key_1 = (config.key_1 != null) ? config.key_1 : "";
-        this._key_2 = (config.key_2 != null) ? config.key_2 : "";
-        this._key_3 = (config.key_3 != null) ? config.key_3 : "";
-        this._key_4 = (config.key_4 != null) ? config.key_4 : "";
-        this._key_5 = (config.key_5 != null) ? config.key_5 : "";
-        this._key_6 = (config.key_6 != null) ? config.key_6 : "";
-        this._key_7 = (config.key_7 != null) ? config.key_7 : "";
-        this._key_8 = (config.key_8 != null) ? config.key_8 : "";
-        this._key_9 = (config.key_9 != null) ? config.key_9 : "";
-
-        this._key_star = (config.key_star != null) ? config.key_star : "";
-        this._key_pound = (config.key_pound != null) ? config.key_pound : "";
-
-        this._text_0 = (config.text_0 != null) ? config.text_0 : "";
-        this._text_1 = (config.text_1 != null) ? config.text_1 : "";
-        this._text_2 = (config.text_2 != null) ? config.text_2 : "";
-        this._text_3 = (config.text_3 != null) ? config.text_3 : "";
-        this._text_4 = (config.text_4 != null) ? config.text_4 : "";
-        this._text_5 = (config.text_5 != null) ? config.text_5 : "";
-        this._text_6 = (config.text_6 != null) ? config.text_6 : "";
-        this._text_7 = (config.text_7 != null) ? config.text_7 : "";
-        this._text_8 = (config.text_8 != null) ? config.text_8 : "";
-        this._text_9 = (config.text_9 != null) ? config.text_9 : "";
-        this._text_star = (config.text_star != null) ? config.text_star : "";
-        this._text_pound = (config.text_pound != null) ? config.text_pound : "";
-
-        this._vibrate = (config.vibration_duration != null) ? config.vibration_duration : 5;
-
-        this._style = config.style != null ? config.style : "";
-        for (let i in this._style) {
-            if (this._style[i] == null) continue;
-            var v = this._style[i].replace(/;/gi, '');
-            //console.log(i,v);
-            this.style.setProperty(i, v);
-        }
-
+        if (this._hass) this.hass = this._hass;
+        this.requestUpdate();
     }
 
+    // Runs on every Home Assistant update, so only render when something on the card changed
     set hass(hass) {
         this._hass = hass;
-        this._scheme = hass.themes.darkMode ? "dark" : "light";
-        this._kpdline1 = this._hass.states[this._config.disp_line1];
-        this._kpdline2 = this._hass.states[this._config.disp_line2];
-        this._kpdbeep = this._hass.states[this._config.beep];
-        this._kpda = this._hass.states[this._config.sensor_A];
-        this._kpdb = this._hass.states[this._config.sensor_B];
-        this._kpdc = this._hass.states[this._config.sensor_C];
-        this._kpdd = this._hass.states[this._config.sensor_D];
-        this._kpde = this._hass.states[this._config.sensor_E];
-        this._kpdf = this._hass.states[this._config.sensor_F];
-        this._kpdg = this._hass.states[this._config.sensor_G];
-        this._kpdh = this._hass.states[this._config.sensor_H];
-
-        this._iconA = this._kpda ? (this._kpda.state.toLowerCase() == "on" || this._kpda.state == "1") ? this._status_A_on_icon : this._status_A_off_icon : "";
-        this._iconB = this._kpdb ? (this._kpdb.state.toLowerCase() == "on" || this._kpdb.state == "1") ? this._status_B_on_icon : this._status_B_off_icon : "";
-        this._iconC = this._kpdc ? (this._kpdc.state.toLowerCase() == "on" || this._kpdc.state == "1") ? this._status_C_on_icon : this._status_C_off_icon : "";
-        this._iconD = this._kpdd ? (this._kpdd.state.toLowerCase() == "on" || this._kpdd.state == "1") ? this._status_D_on_icon : this._status_D_off_icon : "";
-        this._iconE = this._kpde ? (this._kpde.state.toLowerCase() == "on" || this._kpde.state == "1") ? this._status_E_on_icon : this._status_E_off_icon : "";
-        this._iconF = this._kpdf ? (this._kpdf.state.toLowerCase() == "on" || this._kpdf.state == "1") ? this._status_F_on_icon : this._status_F_off_icon : "";
-        this._iconG = this._kpdg ? (this._kpdg.state.toLowerCase() == "on" || this._kpdg.state == "1") ? this._status_G_on_icon : this._status_G_off_icon : "";
-        this._iconH = this._kpdh ? (this._kpdh.state.toLowerCase() == "on" || this._kpdh.state == "1") ? this._status_H_on_icon : this._status_H_off_icon : "";
-
-        this._status_A_state = this._kpda ? (this._kpda.state.toLowerCase() == "on" || this._kpda.state == "1") ? this._status_A_color : '' : "";
-        this._status_B_state = this._kpdb ? (this._kpdb.state.toLowerCase() == "on" || this._kpdb.state == "1") ? this._status_B_color : '' : "";
-        this._status_C_state = this._kpdc ? (this._kpdc.state.toLowerCase() == "on" || this._kpdc.state == "1") ? this._status_C_color : '' : "";
-        this._status_D_state = this._kpdd ? (this._kpdd.state.toLowerCase() == "on" || this._kpdd.state == "1") ? this._status_D_color : '' : "";
-
-        this._status_E_state = this._kpde ? (this._kpde.state.toLowerCase() == "on" || this._kpde.state == "1") ? this._status_E_color : '' : "";
-        this._status_F_state = this._kpdf ? (this._kpdf.state.toLowerCase() == "on" || this._kpdf.state == "1") ? this._status_F_color : '' : "";
-        this._status_G_state = this._kpdg ? (this._kpdg.state.toLowerCase() == "on" || this._kpdg.state == "1") ? this._status_G_color : '' : "";
-        this._status_H_state = this._kpdh ? (this._kpdh.state.toLowerCase() == "on" || this._kpdh.state == "1") ? this._status_H_color : '' : "";
-
-        this.displayChanged();
-        this.beepChanged() 
-
-    }
-
-    displayChanged() {
-        let state1 = "";
-        let state2 = "";
-        if (this._kpdline1  != undefined)
-            for (let i = 0; i < this._kpdline1.state.length; i++) state1 += this._translateChar(this._kpdline1.state[i]);
-        if (this._kpdline2 != undefined)
-            for (let i = 0; i < this._kpdline2.state.length; i++) state2 += this._translateChar(this._kpdline2.state[i]);
-        this._line1 = state1;
-        this._line2 = state2;
+        const c = this._config;
+        const ids = [c.disp_line1, c.disp_line2, c.beep, ...FUNCTION_KEYS.map((name) => c["sensor_" + name])];
+        const scheme = hass.themes?.darkMode ? "dark" : "light";
+        const watched = [scheme, ...ids.map((id) => hass.states[id])];
+        if (watched.some((value, i) => value !== this._watched[i])) {
+            this._watched = watched;
+            this._scheme = scheme;
+            this.requestUpdate();
+        }
+        this.beepChanged();
     }
 
     // Runs on every Home Assistant update, so sounds only change when the number of beeps does.
     beepChanged() {
-      // "unavailable", "unknown" and a missing sensor count as no beeps
-      const beeps = this._kpdbeep != undefined ? Number(this._kpdbeep.state) : 0;
-      const count = beeps > 0 ? beeps : 0;
-      this._beeps = count > 0 ? "*** " + count + " beep(s) ***" : "";
+        // "unavailable", "unknown" and a missing sensor count as no beeps
+        const beeps = Number(this._hass?.states[this._config.beep]?.state);
+        this._beeps = beeps > 0 ? beeps : 0;
 
-      if (!this._rendered || count === this._soundCount) return;
-      this.stopSounds();
-      this._soundCount = count;
-      if (count == 0) return;
+        const count = this._config.sound ?? true ? this._beeps : 0;
+        if (!this._rendered || count === this._soundCount) return;
+        this.stopSounds();
+        this._soundCount = count;
+        if (count == 0) return;
 
-      const id = count == 1 ? "exitsound1" : count == 2 ? "exitsound2" : "chime";
-      const promise = this.shadowRoot.getElementById(id).play();
-      if (promise !== undefined) {
-          promise.catch(error => {
-              // The browser blocks sound until the page is used: try again on the next update
-              if (error.name != "NotAllowedError" || this._soundCount !== count) return;
-              this._soundCount = 0;
-              if (!this._soundWarned) console.warn('Sound auto play not enabled, check browser settings');
-              this._soundWarned = true;
-          });
-      }
+        const sound = this.shadowRoot.getElementById(count == 1 ? "exitsound1" : count == 2 ? "exitsound2" : "chime");
+        const volume = Number(this._config.sound_volume ?? 100);
+        sound.volume = volume >= 0 && volume <= 100 ? volume / 100 : 1;
+        sound.play()?.catch((error) => {
+            // The browser blocks sound until the page is used: try again on the next update
+            if (error.name != "NotAllowedError" || this._soundCount !== count) return;
+            this._soundCount = 0;
+            if (!this._soundWarned) console.warn('Sound auto play not enabled, check browser settings');
+            this._soundWarned = true;
+        });
     }
 
     stopSounds() {
-      for (const id of ["exitsound1", "exitsound2", "chime"]) {
-          const sound = this.shadowRoot.getElementById(id);
-          sound.pause();
-          sound.currentTime = 0;
-      }
-      this._soundCount = 0;
+        for (const id of ["exitsound1", "exitsound2", "chime"]) {
+            const sound = this.shadowRoot.getElementById(id);
+            sound.pause();
+            sound.currentTime = 0;
+        }
+        this._soundCount = 0;
     }
 
     firstUpdated() {
-      this.beepChanged();
+        if (this._rendered) this.beepChanged();
     }
 
     disconnectedCallback() {
-      super.disconnectedCallback();
-      if (this._rendered) this.stopSounds();
-    }
-
-    _translateChar(c) {
-        // if (c.match('à') !== null ) return '<span class="blink">' + c + '</span>';
-        // if (c.match('á') !== null ) return '<span class="under">' + c + '</span>';
-        if (c.match('è') !== null) return 'e';
-        if (c.match('é') !== null) return 'e';
-
-        return c;
+        super.disconnectedCallback();
+        if (this._rendered) this.stopSounds();
     }
 
     stopPropagation(e) {
         e.stopPropagation();
     }
 
-confirmState(name)   {
+    confirmState(name) {
+        return confirm("Are you sure you want to trigger the " + name + " command");
+    }
 
-return confirm("Are you sure you want to trigger the "+ name + " command" );
-}
-
+    vibrate() {
+        const duration = this._config.vibration_duration ?? 5;
+        if (!duration) return;
+        if ('vibrate' in navigator) navigator.vibrate(duration);
+        // iPhones and iPads can't do that, but the Home Assistant app listens to this event
+        else window.dispatchEvent(new CustomEvent("haptic", { detail: "light" }));
+    }
 
     setState(e) {
+        const key = e.currentTarget.getAttribute('state');
         // The disabled style only blocks the mouse, not the keyboard
-        if (e.currentTarget.classList.contains('disabled')) return;
-        var key = e.currentTarget.getAttribute('state');
-
-        switch (key) {
-            case 'A': key = this._cmd_A; if (this._confirm_A && !this.confirmState(this._button_A)) return;break;
-            case 'B': key = this._cmd_B; if (this._confirm_B && !this.confirmState(this._button_B)) return;break;
-            case 'C': key = this._cmd_C; if (this._confirm_C && !this.confirmState(this._button_C)) return;break;
-            case 'D': key = this._cmd_D; if (this._confirm_D && !this.confirmState(this._button_D)) return;break;
-            case 'E': key = this._cmd_E; if (this._confirm_E && !this.confirmState(this._button_E)) return;break;
-            case 'F': key = this._cmd_F; if (this._confirm_F && !this.confirmState(this._button_F)) return;break;
-            case 'G': key = this._cmd_G; if (this._confirm_G && !this.confirmState(this._button_G)) return;break;
-            case 'H': key = this._cmd_H; if (this._confirm_H && !this.confirmState(this._button_H)) return;break;
-            case '0': key = this._key_0; break;
-            case '1': key = this._key_1; break;
-            case '2': key = this._key_2; break;
-            case '3': key = this._key_3; break;
-            case '4': key = this._key_4; break;
-            case '5': key = this._key_5; break;
-            case '6': key = this._key_6; break;
-            case '7': key = this._key_7; break;
-            case '8': key = this._key_8; break;
-            case '9': key = this._key_9; break;
-            case '*': key = this._key_star; break;
-            case '#': key = this._key_pound; break;
-            default: return;
-        }
-        if (key == "" || key == "disabled") return;
-        if ('vibrate' in navigator) {
-            navigator.vibrate(this._vibrate);
-        }
-        this._hass.callService(this._kpdservicetype, this._kpdservice, key);
-
+        if (this._isDisabled(key)) return;
+        const c = this._config;
+        const isFunction = FUNCTION_KEYS.includes(key);
+        const command = isFunction ? c["cmd_" + key] : c["key_" + configName(key)];
+        if (command == null || command == "") return;
+        if (isFunction && c["confirm_" + key] && !this.confirmState(c["button_" + key] ?? key)) return;
+        this.vibrate();
+        this._hass.callService(c.service_type, c.service, command);
     }
 
+    // In units of 50 pixels
     getCardSize() {
-        let size = 2;
-        if (this._view_pad) size += 4;     // 550px - 190px / 50
-        return size;
+        const c = this._config;
+        let height = 16;
+        if (c.title) height += 76;
+        if (c.view_display ?? true) height += 100;
+        if (c.view_status ?? true) height += 48;
+        if (c.view_status_2) height += 48;
+        if (c.view_pad ?? true) height += c.view_bottom ? 260 : 208;
+        return Math.ceil(height / 50);
     }
 
-    static getStubConfig() {
+    // The visual editor. Buttons and keys can be any kind of service data, so those are edited as YAML.
+    static getConfigForm() {
+        const entity = (name, domain, required = false) => ({ name, required, selector: { entity: { filter: { domain } } } });
+        const text = (name, required = false) => ({ name, required, selector: { text: {} } });
+        const toggle = (name) => ({ name, selector: { boolean: {} } });
+        const number = (name, min, max, step, unit) =>
+            ({ name, selector: { number: { min, max, step, mode: "box", unit_of_measurement: unit } } });
+        const section = (title, schema) => ({ type: "expandable", name: "", flatten: true, title, schema });
+        const labels = {
+            disp_line1: "Display line 1", disp_line2: "Display line 2", beep: "Beeps",
+            service_type: "Action domain (esphome or mqtt)", service: "Action name",
+            view_display: "Show the display", view_status: "Show status icons A to D", view_status_2: "Show status icons E to H",
+            view_pad: "Show the keypad", view_bottom: "Show the bottom row", button_left: "Function buttons on the left",
+            sound: "Play beeps", sound_volume: "Beep volume", sound_path: "Folder of the beep files",
+            vibration_duration: "Vibration when a key is pressed", style: "Colors",
+        };
+        const helpers = {
+            view_display: "On unless you turn it off", view_status: "On unless you turn it off",
+            view_pad: "On unless you turn it off", sound: "On unless you turn it off",
+            sound_path: "/local unless you change it", vibration_duration: "0 turns it off",
+        };
         return {
+            schema: [
+                text("title"),
+                entity("disp_line1", "sensor", true),
+                entity("disp_line2", "sensor", true),
+                entity("beep", "sensor"),
+                text("service_type", true),
+                text("service", true),
+                section("Layout", [
+                    ...["view_display", "view_status", "view_status_2", "view_pad", "view_bottom", "button_left"].map(toggle),
+                    number("scale", 0.3, 3, 0.05),
+                ]),
+                section("Sound and vibration", [
+                    toggle("sound"), number("sound_volume", 0, 100, 5, "%"), text("sound_path"),
+                    number("vibration_duration", 0, 500, 5, "ms"),
+                ]),
+                ...FUNCTION_KEYS.map((name) => section("Status icon " + name, [
+                    text("status_" + name),
+                    entity("sensor_" + name, ["binary_sensor", "sensor"]),
+                    { name: "status_" + name + "_on_icon", selector: { icon: {} } },
+                    { name: "status_" + name + "_off_icon", selector: { icon: {} } },
+                    text("status_" + name + "_color"),
+                ])),
+                ...FUNCTION_KEYS.map((name) => section("Button " + name, [
+                    text("button_" + name),
+                    { name: "cmd_" + name, selector: { object: {} } },
+                    toggle("confirm_" + name),
+                    toggle("button_disabled_" + name),
+                ])),
+                section("Keys", DIGIT_KEYS.flatMap((key) => [
+                    text("text_" + configName(key)),
+                    { name: "key_" + configName(key), selector: { object: {} } },
+                ])),
+                section("Colors", [{ name: "style", selector: { object: {} } }]),
+            ],
+            computeLabel: (item) => {
+                if (labels[item.name]) return labels[item.name];
+                if (item.title) return item.title;
+                let match;
+                if ((match = item.name.match(/^status_(.)$/))) return "Label of icon " + match[1];
+                if ((match = item.name.match(/^sensor_(.)$/))) return "Sensor of icon " + match[1];
+                if ((match = item.name.match(/^status_(.)_(on|off)_icon$/))) return "Icon when " + match[2];
+                if (/^status_._color$/.test(item.name)) return "Color when on";
+                if ((match = item.name.match(/^button_(.)$/))) return "Label of button " + match[1];
+                if ((match = item.name.match(/^cmd_(.)$/))) return "Action data of button " + match[1];
+                if (/^confirm_/.test(item.name)) return "Ask for confirmation";
+                if (/^button_disabled_/.test(item.name)) return "Disabled";
+                if ((match = item.name.match(/^text_(.+)$/))) return "Text under key " + match[1];
+                if ((match = item.name.match(/^key_(.+)$/))) return "Action data of key " + match[1];
+                return item.name.charAt(0).toUpperCase() + item.name.slice(1);
+            },
+            computeHelper: (item) => helpers[item.name],
+        };
+    }
+
+    // The configuration of a new card: a Vista keypad, or a DSC one if the name of the ESPHome device says so
+    static getStubConfig(hass) {
+        const suffix = "_alarm_keypress_partition";
+        const services = Object.keys(hass?.services?.esphome || {}).filter((name) => name.endsWith(suffix));
+        const service = services.find((name) => name.includes("vista")) || services[0] || "vistaalarm" + suffix;
+        const device = service.slice(0, -suffix.length);
+        const isDsc = device.includes("dsc");
+
+        // Finds the sensor of partition 1. Returns the name used in our example yaml files if there is none.
+        const find = (domain, words, example) => {
+            const prefix = domain + "." + device + "_";
+            const ids = Object.keys(hass?.states || {}).filter((id) =>
+                id.startsWith(prefix) && new RegExp("(^|_)" + words + "(_|$)").test(id.slice(prefix.length)) &&
+                !/partition_[2-8]|_[2-8]$/.test(id));
+            return ids.sort((a, b) => a.length - b.length)[0] || prefix + example;
+        };
+        const config = {
             title: "Alarm Keypad",
             service_type: "esphome",
-            service: "<alarmname>_alarm_keypress_partition",
-            disp_line1: "sensor.<alarmname>_line1_partition_1_ln1",
-            disp_line2: "sensor.<alarmname>_line2_partition_1_ln2",
-            sensor_A: "binary_sensor.<alarmname>_partition_1_ready_rdy_1",
-            sensor_B: "binary_sensor.<alarmname>_partition_1_armed_arm_1",
-            sensor_C: "binary_sensor.<alarmname>_trouble_status_tr",
-            sensor_D: "binary_sensor.<alarmname>_ac_status_ac",
-            beep: "sensor.<alarmname>_beeps_bp_1",
-            status_A: "READY",
-            status_B: "ARMED",
-            status_C: "TROUBLE",
-            status_D: "AC",
-            status_A_off_icon: "mdi:circle-off-outline",
-            status_A_on_icon: "mdi:check-circle",
-            status_A_color: "green",
-            status_B_on_icon: "mdi:shield-lock",
-            status_B_off_icon: "mdi:shield-off-outline",
-            status_B_color: "red",
-            status_C_on_icon: "mdi:alert",
-            status_C_off_icon: "mdi:triangle-outline",
-            status_C_color: "orange",
-            status_D_on_icon: "mdi:power-plug",
-            status_D_off_icon: "mdi:power-plug-off-outline",
-            status_D_color: "green",
-            button_A: "STAY",
-            button_B: "AWAY",
-            button_C: "NIGHT",
-            button_D: "CHIME",
-            button_E: "",
-            button_F: "<",
-            button_G: ">",
-            button_H: "",
-            confirm_A: false,
-            confirm_B: false,
-            confirm_C: false,
-            confirm_D: false,
-            confirm_E: false,
-            confirm_F: false,
-            confirm_G: false,
-            confirm_H: false,
-            text_1: "BYPASS",
-            text_2: "SERV",
-            text_3: "ALARMS",
-            text_4: "CHIME",
-            text_5: "CODES",
-            text_6: "FUNC",
-            text_7: "OUTP",
-            text_8: "PROG",
-            text_9: "NIGHT",
-            text_star: "SELECT",
-            text_pound: "ENTER",
-            text_0: "",
-            cmd_A: {
-                keys: "S",
-                partition: "1"
-            },
-            cmd_B: {
-                keys: "W",
-                partition: "1"
-            },
-            cmd_C: {
-                keys: "N",
-                partition: "1"
-            },
-            cmd_D: {
-                keys: "C",
-                partition: "1"
-            },
-            cmd_F: {
-                keys: "<",
-                partition: "1"
-            },
-            cmd_G: {
-                keys: ">",
-                partition: "1"
-            },
-            key_0: {
-                keys: "0",
-                partition: "1"
-            },
-            key_1: {
-                keys: "1",
-                partition: "1"
-            },
-            key_2: {
-                keys: "2",
-                partition: "1"
-            },
-            key_3: {
-                keys: "3",
-                partition: "1"
-            },
-            key_4: {
-                keys: "4",
-                partition: "1"
-            },
-            key_5: {
-                keys: "5",
-                partition: "1"
-            },
-            key_6: {
-                keys: "6",
-                partition: "1"
-            },
-            key_7: {
-                keys: "7",
-                partition: "1"
-            },
-            key_8: {
-                keys: "8",
-                partition: "1"
-            },
-            key_9: {
-                keys: "9",
-                partition: "1"
-            },
-            key_star: {
-                keys: "*",
-                partition: "1"
-            },
-            key_pound: {
-                keys: "#",
-                partition: "1"
-            },
-            button_disabled_A: false,
-            button_disabled_B: false,
-            button_disabled_C: false,
-            button_disabled_D: false,
-            button_disabled_E: true,
-            button_disabled_F: false,
-            button_disabled_G: false,
-            button_disabled_H: true,
-            scale: 1,
-            button_left: false,
-            view_bottom: true,
-            vibration_duration: 5,
-style: {
-    "--buttonbgcolordark": "#252525",
-    "--buttontextcolordark": "#03a9f4",
-    "--lcdbgcolordark": "#859c99",
-    "--lcdtextcolordark": "#000",
-    "--sensoroffdark": "#303030",
-    "--bordercolordark": "#333",
-    "--hovercolordark": "#444",
-    "--activecolordark": "#555",
-    "--focuscolordark": "#454545",
-    "--buttonbgcolorlight": "#d9dcdf",
-    "--buttontextcolorlight": "#000",
-    "--lcdbgcolorlight": "#859c99",
-    "--lcdtextcolorlight": "#000",
-    "--sensorofflight": "#ccc",
-    "--bordercolorlight": "#bbb",
-    "--hovercolorlight": "#c0c0c0",
-    "--activecolorlight": "#d0d0d0",
-    "--focuscolorlight": "#c5c5c5"
-    }
+            service: service,
+            disp_line1: find("sensor", "line1", "line1_partition_1"),
+            disp_line2: find("sensor", "line2", "line2_partition_1"),
+            beep: find("sensor", "beeps", "beeps_partition_1"),
+        };
 
-/*
-            style:
-            {
-                "--lcdbgcolordark": "var(--input-fill-color)",
-                "--lcdtextcolordark": "var(--primary-text-color)",
-                "--buttonbgcolordark": "var(--input-fill-color)",
-                "--buttontextcolordark": "var(--primary-color)",
-                "--buttonhovercolordark": "var(--outline-hover-color)",
-                "--buttonactivecolordark": "var(--secondary-text-color)",
-                "--sensorlabelcolordark": "var(--accent-color)",
-                "--buttonfocuscolordark": "var(--outline-color)",
-                "--sensoroffcolordark": "var(--disabled-text-color)",
-                "--bordercolordark": "var(--disabled-color)",
-
-                "--sensoroffcolorlight": "var(--disabled-text-color)",
-                "--lcdbgcolorlight": "var(--input-fill-color)",
-                "--lcdtextcolorlight": "var(--primary-text-color)",
-                "--sensorlabelcolorlight": "var(--accent-color)",
-                "--buttonbgcolorlight": "var(--input-fill-color)",
-                "--buttontextcolorlight": "var(--primary-color)",
-                "--buttonhovercolorlight": "var(--outline-hover-color)",
-                "--buttonactivecolorlight": "var(--secondary-text-color)",
-                "--buttonfocuscolorlight": "var(--outline-color)",
-                "--bordercolorlight": "var(--disabled-color)"
-            },
-*/
+        const ready = { on_icon: "mdi:check-circle", off_icon: "mdi:circle-off-outline", color: "green" };
+        const armed = { on_icon: "mdi:shield-lock", off_icon: "mdi:shield-off-outline", color: "red" };
+        const trouble = { on_icon: "mdi:alert", off_icon: "mdi:triangle-outline", color: "orange" };
+        const power = { on_icon: "mdi:power-plug", off_icon: "mdi:power-plug-off-outline", color: "green" };
+        const status = isDsc ? {
+            A: ["READY", find("binary_sensor", "ready", "ready_partition_1"), ready],
+            B: ["ARMED", find("binary_sensor", "armed", "armed_partition_1"), armed],
+            C: ["TROUBLE", find("binary_sensor", "trouble", "trouble_status"), trouble],
+            D: ["AC", find("binary_sensor", "ac", "ac_status"), power],
+        } : {
+            A: ["AWAY", find("binary_sensor", "away", "away_partition_1"), armed],
+            B: ["STAY", find("binary_sensor", "stay", "stay_partition_1"), armed],
+            C: ["READY", find("binary_sensor", "ready", "ready_partition_1"), ready],
+            D: ["BYPASS", find("binary_sensor", "bypass", "bypass_partition_1"), {}],
+            E: ["TROUBLE", find("binary_sensor", "trouble", "trouble_partition_1"), trouble],
+            F: ["CHIME", find("binary_sensor", "chime", "chime_partition_1"), {}],
+        };
+        for (const [name, [label, sensor, look]] of Object.entries(status)) {
+            config["sensor_" + name] = sensor;
+            config["status_" + name] = label;
+            for (const part in look) config["status_" + name + "_" + part] = look[part];
         }
+
+        // The firmware adds the access code itself where one is needed
+        const buttons = isDsc ?
+            { A: ["STAY", "S"], B: ["AWAY", "W"], C: ["NIGHT", "N"], D: ["CHIME", "C"], F: ["<", "<"], G: [">", ">"] } :
+            { A: ["STAY", "S"], B: ["AWAY", "W"], C: ["BP LIST", "Y"], D: ["BYPASS", "B"] };
+        for (const name of FUNCTION_KEYS) {
+            const [label, keys] = buttons[name] || [""];
+            config["button_" + name] = label;
+            if (keys) config["cmd_" + name] = { keys: keys, partition: 1 };
+            config["button_disabled_" + name] = !keys;
+            config["confirm_" + name] = false;
+        }
+
+        const texts = isDsc ?
+            ["", "BYPASS", "SERV", "ALARMS", "CHIME", "CODES", "FUNC", "OUTP", "PROG", "NIGHT", "SELECT", "ENTER"] :
+            ["", "OFF", "AWAY", "STAY", "MAX", "TEST", "BYPASS", "INSTANT", "CODE", "CHIME", "READY", ""];
+        DIGIT_KEYS.forEach((key, i) => {
+            config["text_" + configName(key)] = texts[i];
+            config["key_" + configName(key)] = { keys: key, partition: 1 };
+        });
+
+        return {
+            ...config,
+            view_display: true,
+            view_status: true,
+            view_status_2: !isDsc,
+            view_pad: true,
+            view_bottom: isDsc,
+            button_left: false,
+            scale: 1,
+            sound: true,
+            sound_volume: 100,
+            vibration_duration: 5,
+            style: {
+                "--buttonbgcolordark": "#252525",
+                "--buttontextcolordark": "#03a9f4",
+                "--lcdbgcolordark": "#859c99",
+                "--lcdtextcolordark": "#000",
+                "--sensoroffcolordark": "#303030",
+                "--bordercolordark": "#333",
+                "--buttonhovercolordark": "#444",
+                "--buttonactivecolordark": "#555",
+                "--buttonfocuscolordark": "#454545",
+                "--buttonbgcolorlight": "#d9dcdf",
+                "--buttontextcolorlight": "#000",
+                "--lcdbgcolorlight": "#859c99",
+                "--lcdtextcolorlight": "#000",
+                "--sensoroffcolorlight": "#ccc",
+                "--bordercolorlight": "#bbb",
+                "--buttonhovercolorlight": "#c0c0c0",
+                "--buttonactivecolorlight": "#d0d0d0",
+                "--buttonfocuscolorlight": "#c5c5c5",
+            },
+        };
     }
 
     static get styles() {
         return css`
 
-        @keyframes mdc-ripple-fg-radius-in{from{animation-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transform:translate(var(--mdc-ripple-fg-translate-start, 0)) scale(1)}to{transform:translate(var(--mdc-ripple-fg-translate-end, 0)) scale(var(--mdc-ripple-fg-scale, 1))}}
-        @keyframes mdc-ripple-fg-opacity-in{from{animation-timing-function:linear;opacity:0}to{opacity:var(--mdc-ripple-fg-opacity, 0)}}
-        @keyframes mdc-ripple-fg-opacity-out{from{animation-timing-function:linear;opacity:var(--mdc-ripple-fg-opacity, 0)}to{opacity:0}}.mdc-ripple-surface--test-edge-var-bug{--mdc-ripple-surface-test-edge-var: 1px solid #000;visibility:hidden}.mdc-ripple-surface--test-edge-var-bug::before{border:var(--mdc-ripple-surface-test-edge-var)}.mdc-button{font-family:Roboto,sans-serif;-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;font-size:.875rem;line-height:2.25rem;font-weight:500;letter-spacing:.0892857143em;text-decoration:none;text-transform:uppercase;--mdc-ripple-fg-size: 0;--mdc-ripple-left: 0;--mdc-ripple-top: 0;--mdc-ripple-fg-scale: 1;--mdc-ripple-fg-translate-end: 0;--mdc-ripple-fg-translate-start: 0;-webkit-tap-highlight-color:rgba(0,0,0,0);will-change:transform,opacity;padding:0 8px 0 8px;display:inline-flex;position:relative;align-items:center;justify-content:center;box-sizing:border-box;min-width1:64px;height:36px;border:none;outline:none;line-height:inherit;user-select:none;-webkit-appearance:none;overflow:hidden;vertical-align:middle;border-radius:4px}.mdc-button::before,.mdc-button::after{position:absolute;border-radius:50%;opacity:0;pointer-events:none;content:""}.mdc-button::before{transition:opacity 15ms linear,background-color 15ms linear;z-index:1}.mdc-button.mdc-ripple-upgraded::before{transform:scale(var(--mdc-ripple-fg-scale, 1))}.mdc-button.mdc-ripple-upgraded::after{top:0;left:0;transform:scale(0);transform-origin:center center}.mdc-button.mdc-ripple-upgraded--unbounded::after{top:var(--mdc-ripple-top, 0);left:var(--mdc-ripple-left, 0)}.mdc-button.mdc-ripple-upgraded--foreground-activation::after{animation:225ms mdc-ripple-fg-radius-in forwards,75ms mdc-ripple-fg-opacity-in forwards}.mdc-button.mdc-ripple-upgraded--foreground-deactivation::after{animation:150ms mdc-ripple-fg-opacity-out;transform:translate(var(--mdc-ripple-fg-translate-end, 0)) scale(var(--mdc-ripple-fg-scale, 1))}.mdc-button::before,.mdc-button::after{top:calc(50% - 100%);left:calc(50% - 100%);width1:200%;height:200%}.mdc-button.mdc-ripple-upgraded::after{width:var(--mdc-ripple-fg-size, 100%);height:var(--mdc-ripple-fg-size, 100%)}.mdc-button::-moz-focus-inner{padding:0;border:0}.mdc-button:active{outline:none}.mdc-button:hover{cursor:pointer}.mdc-button:disabled{background-color:transparent;color:rgba(0,0,0,.38);cursor:default;pointer-events:none}.mdc-button.mdc-button--dense{border-radius:4px}.mdc-button:not(:disabled){background-color:transparent}.mdc-button:not(:disabled){color:rgba(0,0,0,.38);color:var(--mdc-theme-primary, rgba(0,0,0,.38))}.mdc-button::before,.mdc-button::after{background-color:rgba(0,0,0,.38)}@supports not (-ms-ime-align: auto){.mdc-button::before,.mdc-button::after{background-color:var(--mdc-ripple-color, #03A9F4)}}.mdc-button:hover::before{opacity:.04}.mdc-button:not(.mdc-ripple-upgraded):focus(disabled)::before,.mdc-button.mdc-ripple-upgraded--background-focused::before{transition-duration:75ms;opacity:.12}.mdc-button:not(.mdc-ripple-upgraded)::after{transition:opacity 150ms linear}.mdc-button:not(.mdc-ripple-upgraded):active(disabled)::after{transition-duration:75ms;opacity:.64}.mdc-button.mdc-ripple-upgraded{--mdc-ripple-fg-opacity: 0.16}.mdc-button .mdc-button__icon{margin-left:0;margin-right:8px;display:inline-block;width:18px;height:18px;font-size:18px;vertical-align:top}[dir=rtl] .mdc-button .mdc-button__icon,.mdc-button .mdc-button__icon[dir=rtl]{margin-left:8px;margin-right:0}.mdc-button svg.mdc-button__icon{fill:rgba(0,0,0,.38)}.mdc-button--raised .mdc-button__icon,.mdc-button--unelevated .mdc-button__icon,.mdc-button--outlined .mdc-button__icon{margin-left:-4px;margin-right:8px}[dir=rtl] .mdc-button--raised .mdc-button__icon,.mdc-button--raised .mdc-button__icon[dir=rtl],[dir=rtl] .mdc-button--unelevated .mdc-button__icon,.mdc-button--unelevated .mdc-button__icon[dir=rtl],[dir=rtl] .mdc-button--outlined .mdc-button__icon,.mdc-button--outlined .mdc-button__icon[dir=rtl]{margin-left:8px;margin-right:-4px}.mdc-button--raised,.mdc-button--unelevated{padding:0 16px 0 16px}.mdc-button--raised:disabled,.mdc-button--unelevated:disabled{background-color:rgba(0,0,0,.12);color:rgba(0,0,0,.37)}.mdc-button--raised:not(:disabled),.mdc-button--unelevated:not(:disabled){background-color:rgba(0,0,0,.38)}@supports not (-ms-ime-align: auto){.mdc-button--raised:not(:disabled),.mdc-button--unelevated:not(:disabled){background-color:var(--mdc-theme-primary, rgba(0,0,0,.38))}}.mdc-button--raised:not(:disabled),.mdc-button--unelevated:not(:disabled){color:#fff;color:var(--mdc-theme-on-primary, #fff)}.mdc-button--raised::before,.mdc-button--raised::after,.mdc-button--unelevated::before,.mdc-button--unelevated::after{background-color:#fff}@supports not (-ms-ime-align: auto){.mdc-button--raised::before,.mdc-button--raised::after,.mdc-button--unelevated::before,.mdc-button--unelevated::after{background-color:var(--mdc-theme-on-primary, #fff)}}.mdc-button--raised:hover::before,.mdc-button--unelevated:hover::before{opacity:.08}.mdc-button--raised:not(.mdc-ripple-upgraded):focus::before,.mdc-button--raised.mdc-ripple-upgraded--background-focused::before,.mdc-button--unelevated:not(.mdc-ripple-upgraded):focus::before,.mdc-button--unelevated.mdc-ripple-upgraded--background-focused::before{transition-duration:75ms;opacity:.24}.mdc-button--raised:not(.mdc-ripple-upgraded)::after,.mdc-button--unelevated:not(.mdc-ripple-upgraded)::after{transition:opacity 150ms linear}.mdc-button--raised:not(.mdc-ripple-upgraded):active1::after,.mdc-button--unelevated:not(.mdc-ripple-upgraded):active::after{transition-duration:75ms;opacity:.32}.mdc-button--raised.mdc-ripple-upgraded,.mdc-button--unelevated.mdc-ripple-upgraded{--mdc-ripple-fg-opacity: 0.32}.mdc-button--raised{box-shadow:0px 3px 1px -2px rgba(0, 0, 0, 0.2),0px 2px 2px 0px rgba(0, 0, 0, 0.14),0px 1px 5px 0px rgba(0,0,0,.12);transition:box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1)}.mdc-button--raised:hover,.mdc-button--raised:focus{box-shadow:0px 2px 4px -1px rgba(0, 0, 0, 0.2),0px 4px 5px 0px rgba(0, 0, 0, 0.14),0px 1px 10px 0px rgba(0,0,0,.12)}.mdc-button--raised:activebox-shadow:0px 5px 5px -3px rgba(0, 0, 0, 0.2),0px 8px 10px 1px rgba(0, 0, 0, 0.14),0px 3px 14px 2px rgba(0,0,0,.12)}.mdc-button--raised:disabled{box-shadow:0px 0px 0px 0px rgba(0, 0, 0, 0.2),0px 0px 0px 0px rgba(0, 0, 0, 0.14),0px 0px 0px 0px rgba(0,0,0,.12)}.mdc-button--outlined{border-style:solid;padding:8px 8px 8px 8px;border-width:1px}.mdc-button--outlined:disabled{border-color:rgba(0,0,0,.37)}.mdc-button--outlined:not(:disabled){border-color:rgba(0,0,0,.38);border-color:var(--mdc-button-outline-color, rgba(0,0,0,.38))}.mdc-button--dense{height:32px;font-size:.8125rem}.material-icons{font-family:var(--mdc-icon-font, "Material Icons");font-weight:normal;font-style:normal;font-size:var(--mdc-icon-size, 24px);line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased}:host{display:inline-flex;outline:none}.mdc-button{flex:1}
-
-
-      :host {
-           width: 100%;
-           --mdc-icon-size: 18px;
-       }
+        :host {
+          display: inline-flex;
+          outline: none;
+          width: 100%;
+          --mdc-icon-size: 18px;
+        }
 
 ha-card[color-scheme="dark"] {
            --lcdbg: var(--lcdbgcolordark,#859c99);
@@ -814,8 +469,7 @@ ha-card[color-scheme="light"] {
            --bordercolor:  var(--bordercolorlight,var(--disabled-color));
 }
 
-
-       ha-card {
+        ha-card {
           width: 100%;
           position: relative;
           font-size: var(--base-unit);
@@ -823,21 +477,18 @@ ha-card[color-scheme="light"] {
         }
 
         .flex-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+          width: 100%;
         }
-        
+
         .keypad {
-           width: 100%;
-           max-width: 300px;
+          width: 100%;
+          max-width: 300px;
         }
-        
-        .icon_row {
-            width: 100%;
-          }
+
         .keypad_display {
           background-color: var(--lcdbg);
           border-radius: 10px;
@@ -849,8 +500,8 @@ ha-card[color-scheme="light"] {
           padding: 8px;
           max-width: 300px;
           width: 90%;
-         
         }
+
         .display_line {
           font-size: 1.2rem;
           color: var(--lcdtext);
@@ -859,130 +510,110 @@ ha-card[color-scheme="light"] {
           justify-content: center;
           height: 1.2em;
         }
+
         #display_line1 {
           padding-bottom: 10px;
           white-space: pre-wrap;
         }
+
         #display_line2 {
           white-space: pre-wrap;
-        } 
-         #beep_line {
-           
         }
- 
 
         .pad {
           display: flex;
           justify-content: center;
           width: 100%;
         }
+
         .pad div {
           flex-direction: column;
         }
 
         .mdc-button {
-    
-          margin-top: 8px;
-          margin-right: 8px;
-          margin-bottom: 8px;
-          margin-left: 8px;
+          flex: 1;
+          display: inline-flex;
+          position: relative;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
           width: 75%;
-
+          height: 36px;
+          margin: 8px;
+          padding: 0 8px;
+          border: none;
+          border-radius: 4px;
+          outline: none;
+          overflow: hidden;
+          vertical-align: middle;
+          background-color: transparent;
+          font-family: Roboto, sans-serif;
+          font-size: .875rem;
+          font-weight: 500;
+          line-height: inherit;
+          letter-spacing: .0892857143em;
+          text-transform: uppercase;
+          -moz-osx-font-smoothing: grayscale;
+          -webkit-font-smoothing: antialiased;
+          -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+          -webkit-user-select: none;
+          user-select: none;
         }
-        
-        .mdc-button--outlined:not(:disabled) {
-           border: 1px solid var(--bordercolor);
-           color: var(--buttontext);
-           background-color: var(--buttonbg);
-           font-size: 0.8rem;
-           display: flex;
 
-
+        .mdc-button:hover {
+          cursor: pointer;
         }
-        
+
+        .mdc-button--outlined {
+          display: flex;
+          padding: 8px;
+          border: 1px solid var(--bordercolor);
+          color: var(--buttontext);
+          background-color: var(--buttonbg);
+          font-size: 0.8rem;
+        }
+
         .mdc-button--outlined:hover {
-          background-color: var(--buttonhover);  
-        }
-        
-        .mdc-button--outlined:active {
-          background-color: var(--buttonactive) !important;  
+          background-color: var(--buttonhover);
         }
 
         .mdc-button--outlined:focus {
-         background-color: var(--buttonfocus) ;
+          background-color: var(--buttonfocus);
         }
 
-        .mdc-button--outlined.disabled {
-              border: 0px;
+        .mdc-button--outlined:active {
+          background-color: var(--buttonactive);
         }
-        
+
         .mdc-button.disabled {
-            background-color: transparent;
-            cursor: default;
-            pointer-events: none;
+          border: 0px;
+          background-color: transparent;
+          cursor: default;
+          pointer-events: none;
         }
-        
+
         .mdc-icon {
           height: 40px;
-          margin-top: 4px;
-          margin-right: 4px;
-          margin-bottom: 4px;
-          margin-left: 4px;
-        }
-
-        ha-icon {
-            
-
-        }
-        
-        .icon-label:not(:disabled) {
-         color: var(--sensorlabel);
-         font-size: 0.53rem;
-        }
-        
-        .mdc-icon:not(:disabled) {
+          margin: 4px;
           color: var(--sensoroff);
         }
-        
-        .bottom {
-          padding-left: 2px;
-          text-align:center;
-          justify-content: center;
-          margin: auto;
+
+        .icon-label {
+          color: var(--sensorlabel);
+          font-size: 0.53rem;
         }
 
-        .under {
-          text-decoration: underline;
+        .keypad_cmd_text {
+          font-size: 0.5rem;
+          font-style: italic;
+          padding-left: .2rem;
+          font-weight: bold;
         }
-  
-        /* text blinking */
-        .blink{
-          animation:blinkingText 1.2s infinite;
-        }
-  
-        @keyframes blinkingText{
-            0%  { color: #000;        }
-            49% { color: #000;        }
-            60% { color: transparent; }
-            99% { color:transparent;  }
-            100%{ color: #000;        }
-        }
-        
-       .keypad_cmd_text {
-        font-size: 0.5rem;
-        font-style: italic; 
-        padding-left: .2rem;
-        font-weight: bold;
-       }        
-
     `;
     }
-
-
 }
 
-
-customElements.define('alarm-keypad-card', AlarmKeypadCard);
+if (!customElements.get('alarm-keypad-card')) customElements.define('alarm-keypad-card', AlarmKeypadCard);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
@@ -991,5 +622,3 @@ window.customCards.push({
     description: "Emulate a dsc or vista alarm keypad",
     preview: true,
 });
-
-
