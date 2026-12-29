@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.10 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.11 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -632,7 +632,6 @@ style: {
     "--buttonhovercolordark": "#444",
     "--buttonactivecolordark": "#555",
     "--buttonfocuscolordark": "#454545",
-    "--btngrpbgcolorlight":  "whitesmoke",
     "--buttonbgcolorlight": "#d9dcdf",
     "--buttontextcolorlight": "#000",
     "--lcdbgcolorlight": "#859c99",
@@ -653,7 +652,6 @@ static styles = [css`
 ha-card[color-scheme="light"] {
 --maingrpbgcolor: var(--maingrpbgcolorlight,var(--card-background-color));
 --containerbordercolor: var(--containerborderlight,var(--card-background-color));
---btngrpbgcolor:  var(--btngrpbgcolorlight,whitesmoke);
 --buttonbgcolor: var(--buttonbgcolorlight,#d9dcdf);
 --buttontextcolor: var(--buttontextcolorlight, var(--primary-text-color));
 --lcdbgcolor: var(--lcdbgcolorlight,#859c99);
@@ -682,7 +680,6 @@ ha-card[color-scheme="light"] {
 */
 ha-card[color-scheme="dark"] {
 --maingrpbgcolor: var(--maingrpbgcolordark,var(--card-background-color));
---btngrpbgcolor: var(--btngrpbgcolordark,var(--card-background-color));
 --containerbordercolor: var(--containerborderdark,var(--card-background-color));
 --buttonbgcolor: var(--buttonbgcolordark,#252525);
 --buttontextcolor: var(--buttontextcolordark,#03a9f4);
@@ -814,13 +811,9 @@ i.keypad-icon.no-data {
       }
 
       div#lcd_container {
-        margin-bottom: 4px;
-        border: 1px solid var(--bordercolor);
-        padding: 8px;
-        background-color: var(--btngrpbgcolor);
-        border-radius: 10px;
+        margin-bottom: 12px;
         display: flex;
-        gap: 6px;
+        gap: 8px;
       }
 
       div.virtual_lcd {
@@ -883,7 +876,7 @@ i.keypad-icon.no-data {
       div#buttons_area {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr) minmax(0, 1fr);
-        gap: 4px;
+        gap: 10px;
       }
 
       div#left_buttons,
@@ -891,11 +884,7 @@ i.keypad-icon.no-data {
       div#keypad_container {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        border: 1px solid var(--bordercolor);
-        border-radius: 8px;
-        background-color: var(--btngrpbgcolor);
-        padding: 4px;
+        gap: 6px;
       }
 
       div.keypad_button_row {
@@ -903,7 +892,7 @@ i.keypad-icon.no-data {
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
-        gap: 4px;
+        gap: 6px;
       }
 
       button.keypad_button {
@@ -913,11 +902,12 @@ i.keypad-icon.no-data {
         min-height: 44px;
         padding: 2px 0;
         overflow: hidden;
-        border-radius: 1rem;
+        border-radius: 8px;
         background-color: var(--buttonbgcolor);
-        border: 2px solid var(--bordercolor);
+        border: 1px solid var(--bordercolor);
         color: var(--buttontextcolor);
-        font-weight: bold;
+        font-family: inherit;
+        font-weight: 500;
         line-height: 1;
       }
 
@@ -927,21 +917,20 @@ i.keypad-icon.no-data {
 
       button.keypad_button_small {
         font-size: 0.9rem;
-        border-radius: 0.7rem;
       }
 
       /* the tint is a background image so that the hover and active colors still show */
       button.keypad_button.keypad_button_fire,
       button.keypad_button.keypad_button_panic {
         color: var(--sensorarmed);
-        border-color: var(--sensorarmed);
-        background-image: linear-gradient(rgba(229, 57, 53, 0.15), rgba(229, 57, 53, 0.15));
+        border-color: rgba(229, 57, 53, 0.4);
+        background-image: linear-gradient(rgba(229, 57, 53, 0.07), rgba(229, 57, 53, 0.07));
       }
 
       button.keypad_button.keypad_button_alert {
         color: var(--sensortrouble);
-        border-color: var(--sensortrouble);
-        background-image: linear-gradient(rgba(255, 167, 38, 0.15), rgba(255, 167, 38, 0.15));
+        border-color: rgba(255, 152, 0, 0.45);
+        background-image: linear-gradient(rgba(255, 167, 38, 0.07), rgba(255, 167, 38, 0.07));
       }
 
       .keypad_cmd_text {
