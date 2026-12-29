@@ -61,13 +61,14 @@ external_components:
 
 mg_lib:
 
-#default web server setup.
-web_server:
+#default web keypad setup.
+web_keypad:
   port: 80  
   partitions: 1
   log: false
+  version: 3
   config_url: https://dilbert66.github.io/config_files/config_dsc.yml
-  js_url: https://dilbert66.github.io/js_files/www.js
+  js_url: https://dilbert66.github.io/js_files/www_v3.js
 
 Also make sure that you also have this entry  (id: msg_1) in your yaml text_sensor: section:
 
