@@ -79,8 +79,8 @@ external_components:
 # web keypad component. Remove or comment if not needed
 # each included files will be downloaded automatically and compiled within the flash.  
 # there will be no need for internet access when running.
-# For build details and source of the web pages: https://github.com/Dilbert66/esphome-webserver-custom/tree/keypad
-# Component source: https://github.com/Dilbert66/esphome-components/tree/keypad/components/web_keypad
+# For build details and source of the web pages: https://github.com/Dilbert66/esphome-webserver-custom/tree/main
+# Component source: https://github.com/Dilbert66/esphome-components/tree/main/components/web_keypad
 ### Note: this is an ESP32 only component. The esp8266 does not support the resources needed.
 
 
