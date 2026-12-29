@@ -4,11 +4,22 @@ If you like this project and wish to supplement my coffee intake, please click t
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/Dilbert66)
 
-This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES] (https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 modules.  Dsc Classic series is not currently supported.  
+This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES] (https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 or ESP8266 modules.  Dsc Classic series is not currently supported.  
 
-*** NOTE *** : The ESP8266 is no longer supported due to it having inadequate resources needed to run the current code base since ESPHome version 2025.7  
+**NOTE:** An ESP32 is recommended. The ESP8266 will also work, but it has much less memory, which limits what else you can run on it, and it supports up to 4 partitions instead of 8.
 
 Using a heavily modified DSC keybus interface library from https://github.com/taligentx/dscKeybusInterface, it provides full read and write control of the alarm system. The idea and yaml code is based on the DIY example at: https://github.com/Margriko/Paradox-ESPHome.
+
+## Optional add-ons
+
+These work with this project and are in my [esphome-components](https://github.com/Dilbert66/esphome-components) repository:
+
+- **[Web keypad](https://github.com/Dilbert66/esphome-components#web-keypad)**: a web page with a virtual keypad and all your sensors, served by the device itself. It works with or without Home Assistant.
+- **[Telegram bot](https://github.com/Dilbert66/esphome-components#telegram-bot)**: control the alarm and get its messages from your phone, without any other server. It doesn't run on the ESP8266.
+
+**Upgrading?** Read the [upgrade notes](https://github.com/Dilbert66/esphome-components#upgrading-from-an-earlier-version) first, because some recent changes can affect a configuration that already works.
+
+## Installation
 
 This library is designed around the "external components" feature of ESPHome (https://esphome.io/components/external_components.html).  The previous version of this library was using the older "custom components" feature which is being deprecated.  Using external components is a much better alternative and allows for much easier install and customization.
 
