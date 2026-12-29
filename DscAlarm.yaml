@@ -90,8 +90,8 @@ web_keypad:
   log: false
   version: 3
   auth:          #this section is optional. Enable if you need authentication/encryption
-    username: test
-    password: test
+    username: admin
+    password: !secret web_password  #at least 8 characters, a generated one is best
     encryption: true  #set true to use AES256HMAC encryption/auth for sent keys and returned LCD messages
                       #set to false to use Digest authentication - no encryption
   config_url: https://dilbert66.github.io/config_files/config_dsc.yml  
