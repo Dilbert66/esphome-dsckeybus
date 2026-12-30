@@ -4,7 +4,9 @@ If you like this project and wish to supplement my coffee intake, please click t
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/Dilbert66)
 
-This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES] (https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 or ESP8266 modules.  Dsc Classic series is not currently supported.  
+This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES] (https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 or ESP8266 modules.
+
+For the older DSC Classic panels (PC1500, PC1550, PC2550 and PC3000), use [esphome-dscClassic](https://github.com/Dilbert66/esphome-dscClassic) instead. It is experimental, because it hasn't been tested with a real panel yet.
 
 **NOTE:** An ESP32 is recommended. The ESP8266 will also work, but it has much less memory, which limits what else you can run on it, and it supports up to 4 partitions instead of 8.
 
