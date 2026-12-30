@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.18 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.20 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -185,23 +185,29 @@ const isMqtt = (config) => String(config.service_type).toLowerCase() === "mqtt";
 const keypadDevices = (hass) => Object.keys(hass?.services?.esphome || {})
     .filter((name) => name.endsWith(KEYPRESS)).map((name) => name.slice(0, -KEYPRESS.length));
 
+// Tells if a sensor has the name of the device, and what follows that name
+function deviceMatcher(hass, device) {
+    const idStart = (name) => new RegExp("^[a-z_]+\\." + [...name].join("_?") + "_(.+)$");
+    const start = idStart(device);
+    // The sensors of "dscalarm_2" are not those of "dscalarm"
+    const others = keypadDevices(hass).map(simpleName).filter((name) => name !== device && name.startsWith(device)).map(idStart);
+    return (id) => !others.some((other) => other.test(id)) && id.match(start)?.[1];
+}
+
 // Returns the settings that belong to the device. "sensors" has the kind of sensor of each option.
 function findSettings(hass, config, sensors) {
     const device = simpleName(config.device);
     const devices = keypadDevices(hass);
-    const idStart = (name) => new RegExp("^[a-z_]+\\." + [...name].join("_?") + "_(.+)$");
-    const start = idStart(device);
-    // The sensors of "dscalarm_2" are not those of "dscalarm"
-    const others = devices.map(simpleName).filter((name) => name !== device && name.startsWith(device)).map(idStart);
+    const match = deviceMatcher(hass, device);
     const partition = isBlank(config.partition) ? "1" : String(config.partition);
-    const ids = Object.keys(hass.states).filter((id) => start.test(id) && !others.some((other) => other.test(id)));
+    const ids = Object.keys(hass.states).filter(match);
 
     const find = (kind) => {
         const domain = /^(line|beeps)/.test(kind) ? "sensor" : "binary_sensor";
         const words = new RegExp("(^|_)(" + SENSOR_NAMES[kind] + ")(_|$)");
         const found = [];
         for (const id of ids) {
-            const name = id.match(start)[1];
+            const name = match(id);
             if (!id.startsWith(domain + ".") || !words.test(name)) continue;
             const marker = name.match(/partition_(\d+)/) || name.match(/_(\d)$/);
             // The trouble and AC sensors can be for the whole panel
@@ -222,6 +228,13 @@ function findSettings(hass, config, sensors) {
 function fillBlanks(config, settings) {
     const result = { ...config };
     for (const name in settings) if (isBlank(config[name])) result[name] = settings[name];
+    return result;
+}
+
+// Adds the default options that are missing, except those that "skip" matches
+function addDefaults(config, defaults, skip) {
+    const result = { ...config };
+    for (const name in defaults) if (config[name] == null && !skip.some((names) => names.test(name))) result[name] = defaults[name];
     return result;
 }
 
@@ -255,7 +268,7 @@ async function loadForm() {
 // The visual editor. It shows what was found from the device, but only saves what is different from that.
 class KeypadEditor extends HTMLElement {
     setConfig(config) {
-        this._config = config;
+        this._config = this.card.withDefaults(config);
         this._show();
     }
 
@@ -272,30 +285,61 @@ class KeypadEditor extends HTMLElement {
         if (!this._config || !this._hass) return;
         if (!this._form) {
             this._form = document.createElement("ha-form");
-            Object.assign(this._form, this.card.getConfigForm(this._hass));
+            const { schema, ...texts } = this.card.getConfigForm(this._hass);
+            this._fields = schema;
+            Object.assign(this._form, texts);
             this._form.addEventListener("value-changed", (e) => this._changed(e));
             this.append(this._form);
         }
         this._form.hass = this._hass;
-        const data = fillBlanks(this._config, this._find(this._config));
+        const found = this._find(this._config);
+        const data = fillBlanks(this._config, found);
         // Leave the field empty that is being typed in, and the ones of sensors that were not found
         if (this._typing) delete data[this._typing];
         for (const name in data)
             if (isBlank(this._config[name]) && /^(binary_)?sensor\./.test(data[name]) && !this._hass.states[data[name]]) delete data[name];
+        this._limitLists(found);
         const text = JSON.stringify(data);
         if (text === this._shown) return;
         this._shown = text;
         this._form.data = data;
     }
 
+    // Only lists the sensors of the device: those with its name, and renamed ones that Home Assistant knows are part of it
+    _limitLists(found) {
+        const { states, entities } = this._hass;
+        const match = isBlank(this._config.device) ? () => false : deviceMatcher(this._hass, simpleName(this._config.device));
+        const parts = new Set(Object.values(found).map((id) => entities?.[id]?.device_id).filter(Boolean));
+        const ids = Object.keys(states).filter((id) => /^(binary_)?sensor\./.test(id) && (match(id) || parts.has(entities?.[id]?.device_id)));
+        const limit = (item) => {
+            if (item.schema) return { ...item, schema: item.schema.map(limit) };
+            const entity = item.selector?.entity;
+            if (!entity) return item;
+            // Keep the whole list if the device has no sensor of this type
+            const list = ids.filter((id) => [entity.filter.domain].flat().includes(id.split(".")[0]));
+            if (!list.length) return item;
+            const own = this._config[item.name];
+            if (!isBlank(own) && !list.includes(own)) list.push(own);
+            return { ...item, selector: { entity: { ...entity, include_entities: list } } };
+        };
+        const schema = this._fields.map(limit);
+        const text = JSON.stringify(schema);
+        if (text === this._schema) return;
+        this._schema = text;
+        this._form.schema = schema;
+    }
+
     _changed(e) {
         e.stopPropagation();
-        const config = { ...e.detail.value };
+        // The code fields of Home Assistant also send the value that they were given
+        if (JSON.stringify(e.detail.value) === this._shown) return;
+        let config = { ...e.detail.value };
         const removeFound = (found) => {
             for (const name in found)
                 if (isBlank(config[name]) || name !== "partition" && config[name] === found[name]) delete config[name];
         };
         removeFound(this._find(this._config));
+        config = this.card.withDefaults(config);
         removeFound(this._find(config));
         const before = JSON.parse(this._shown);
         this._typing = ["partition", "service", "service_type"].find((name) => isBlank(config[name]) && name in before && isBlank(e.detail.value[name]));
@@ -487,7 +531,7 @@ class AlarmKeypadCard extends LitElement {
 //      if (!config.sensor_trouble) throw new Error('You need to define sensor_trouble');
 //      if (!config.sensor_ac) throw new Error('You need to define sensor_ac');
 
-      this._config=this._userConfig=config;
+      this._config=this._userConfig=AlarmKeypadCard.withDefaults(config);
       this._title=config.title;
       this._kpdservicetype= config.service_type;
       this._kpdservice= config.service;
@@ -786,6 +830,11 @@ _isObject(obj) {
   }
 
 
+
+  // Shows the defaults in the editor of a card with only a device
+  static withDefaults(config) {
+    return isBlank(config.device) ? config : addDefaults(config, this.getStubConfig(), [/^(title|device|partition|style)$/]);
+  }
 
 static getStubConfig(hass) {
     const devices = keypadDevices(hass);
