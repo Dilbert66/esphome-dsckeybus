@@ -1,5 +1,8 @@
 type: custom:alarm-keypad-card
 title: DSC Keypad
+#instead of the display lines, beep, service and sensors below, you can give only the device and the partition:
+#device: dscalarm
+#partition: 1
 disp_line1: sensor.dscalarm_line1_partition_1
 disp_line2: sensor.dscalarm_line2_partition_1
 service_type: esphome

@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.16 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.18 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -168,6 +168,142 @@ function holdKey(event, label, showHint, action) {
     const target = key.getRootNode().elementFromPoint(e.clientX, e.clientY);
     if (!key.contains(target)) stop();
   }, options);
+}
+
+// Finding the action and the sensors of a keypad from the name of its ESPHome device (the same code is in both cards)
+const KEYPRESS = "_alarm_keypress_partition";
+// The names of the sensors in our example yaml files, with the short names of the older ones
+const SENSOR_NAMES = {
+    line1: "line1|ln1", line2: "line2|ln2", beeps: "beeps|bp", ready: "ready|rdy", armed: "armed|arm", away: "away|arma",
+    stay: "stay|arms", trouble: "trouble|trbl", bypass: "bypass|byp", chime: "chime|chm", ac: "ac",
+};
+
+const isBlank = (value) => value == null || value === "";
+// Home Assistant makes "vista_keypad" of the friendly name "vista keypad", but "vistakeypad" of the device name
+const simpleName = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+const isMqtt = (config) => String(config.service_type).toLowerCase() === "mqtt";
+const keypadDevices = (hass) => Object.keys(hass?.services?.esphome || {})
+    .filter((name) => name.endsWith(KEYPRESS)).map((name) => name.slice(0, -KEYPRESS.length));
+
+// Returns the settings that belong to the device. "sensors" has the kind of sensor of each option.
+function findSettings(hass, config, sensors) {
+    const device = simpleName(config.device);
+    const devices = keypadDevices(hass);
+    const idStart = (name) => new RegExp("^[a-z_]+\\." + [...name].join("_?") + "_(.+)$");
+    const start = idStart(device);
+    // The sensors of "dscalarm_2" are not those of "dscalarm"
+    const others = devices.map(simpleName).filter((name) => name !== device && name.startsWith(device)).map(idStart);
+    const partition = isBlank(config.partition) ? "1" : String(config.partition);
+    const ids = Object.keys(hass.states).filter((id) => start.test(id) && !others.some((other) => other.test(id)));
+
+    const find = (kind) => {
+        const domain = /^(line|beeps)/.test(kind) ? "sensor" : "binary_sensor";
+        const words = new RegExp("(^|_)(" + SENSOR_NAMES[kind] + ")(_|$)");
+        const found = [];
+        for (const id of ids) {
+            const name = id.match(start)[1];
+            if (!id.startsWith(domain + ".") || !words.test(name)) continue;
+            const marker = name.match(/partition_(\d+)/) || name.match(/_(\d)$/);
+            // The trouble and AC sensors can be for the whole panel
+            if (marker ? marker[1] !== partition : partition !== "1" && kind !== "trouble" && kind !== "ac") continue;
+            found.push({ id, score: (name.search(words) === 0 ? 0 : 2000) + (marker ? 0 : 1000) + name.length });
+        }
+        found.sort((a, b) => a.score - b.score);
+        // A name that does not exist shows as "Not connected" or as a question mark
+        return found[0]?.id ?? `${domain}.${device}_${kind}_partition_${partition}`;
+    };
+
+    const result = { service_type: "esphome", partition: partition };
+    if (!isMqtt(config)) result.service = (devices.find((name) => simpleName(name) === device) ?? device) + KEYPRESS;
+    for (const option in sensors) result[option] = find(sensors[option]);
+    return result;
+}
+
+function fillBlanks(config, settings) {
+    const result = { ...config };
+    for (const name in settings) if (isBlank(config[name])) result[name] = settings[name];
+    return result;
+}
+
+function checkConfig(config) {
+    // Only the topic of mqtt can't be found from the device
+    const needed = isBlank(config.device) ? ["disp_line1", "disp_line2", "service_type", "service"] :
+        isMqtt(config) ? ["service"] : [];
+    for (const name of needed)
+        if (isBlank(config[name])) throw new Error(`You need to define ${name}` + (needed.length > 1 ? ", or a device" : ""));
+}
+
+// A list of the keypads, that also accepts another name
+function deviceField(hass) {
+    const options = keypadDevices(hass);
+    return { name: "device", selector: options.length ? { select: { options, custom_value: true, mode: "dropdown" } } : { text: {} } };
+}
+
+// Home Assistant only loads its form when an editor needs it, so open the one of a standard card
+async function loadForm() {
+    if (customElements.get("ha-form")) return true;
+    try {
+        const helpers = await window.loadCardHelpers();
+        const card = await helpers.createCardElement({ type: "button" });
+        await card.constructor.getConfigElement();
+    } catch (error) {
+        console.warn("The editor can't show what was found from the device", error);
+    }
+    return Boolean(customElements.get("ha-form"));
+}
+
+// The visual editor. It shows what was found from the device, but only saves what is different from that.
+class KeypadEditor extends HTMLElement {
+    setConfig(config) {
+        this._config = config;
+        this._show();
+    }
+
+    set hass(hass) {
+        this._hass = hass;
+        this._show();
+    }
+
+    _find(config) {
+        return isBlank(config.device) ? {} : findSettings(this._hass, config, this.card.deviceSensors(config));
+    }
+
+    _show() {
+        if (!this._config || !this._hass) return;
+        if (!this._form) {
+            this._form = document.createElement("ha-form");
+            Object.assign(this._form, this.card.getConfigForm(this._hass));
+            this._form.addEventListener("value-changed", (e) => this._changed(e));
+            this.append(this._form);
+        }
+        this._form.hass = this._hass;
+        const data = fillBlanks(this._config, this._find(this._config));
+        // Leave the field empty that is being typed in, and the ones of sensors that were not found
+        if (this._typing) delete data[this._typing];
+        for (const name in data)
+            if (isBlank(this._config[name]) && /^(binary_)?sensor\./.test(data[name]) && !this._hass.states[data[name]]) delete data[name];
+        const text = JSON.stringify(data);
+        if (text === this._shown) return;
+        this._shown = text;
+        this._form.data = data;
+    }
+
+    _changed(e) {
+        e.stopPropagation();
+        const config = { ...e.detail.value };
+        const removeFound = (found) => {
+            for (const name in found)
+                if (isBlank(config[name]) || name !== "partition" && config[name] === found[name]) delete config[name];
+        };
+        removeFound(this._find(this._config));
+        removeFound(this._find(config));
+        const before = JSON.parse(this._shown);
+        this._typing = ["partition", "service", "service_type"].find((name) => isBlank(config[name]) && name in before && isBlank(e.detail.value[name]));
+        this._config = config;
+        this._shown = "";
+        this._show();
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+    }
 }
 
 const KEY_NAMES = { f: "Fire", a: "Alert", p: "Panic", s: "Stay", w: "Away", c: "Chime", r: "Reset", x: "Exit" };
@@ -345,16 +481,13 @@ class AlarmKeypadCard extends LitElement {
 
 
   setConfig(config) {
-      if (!config.disp_line1) throw new Error('You need to define disp_line1');
-      if (!config.disp_line2) throw new Error('You need to define disp_line2');
-      if (!config.service_type) throw new Error('You need to define service_type');
-      if (!config.service) throw new Error('You need to define service');
+      checkConfig(config);
 //      if (!config.sensor_ready) throw new Error('You need to define sensor_ready');
 //      if (!config.sensor_armed) throw new Error('You need to define sensor_armed');
 //      if (!config.sensor_trouble) throw new Error('You need to define sensor_trouble');
 //      if (!config.sensor_ac) throw new Error('You need to define sensor_ac');
 
-      this._config=config;
+      this._config=this._userConfig=config;
       this._title=config.title;
       this._kpdservicetype= config.service_type;
       this._kpdservice= config.service;
@@ -470,8 +603,29 @@ class AlarmKeypadCard extends LitElement {
     if (this._rendered) this.stopSounds();
   }
 
+  // Looks for the action and the sensors again when the devices of Home Assistant changed
+  _useDevice(hass) {
+    const c = this._userConfig;
+    if (isBlank(c.device)) return;
+    const seen = [c, hass.services, hass.entities, Object.keys(hass.states).length];
+    if (seen.every((value, i) => value === this._seen?.[i])) return;
+    this._seen = seen;
+    this._config = fillBlanks(c, findSettings(hass, c, AlarmKeypadCard.deviceSensors()));
+    this._kpdservicetype = this._config.service_type;
+    this._kpdservice = this._config.service;
+    this._partition = this._config.partition;
+    this.requestUpdate();
+  }
+
+  static deviceSensors() {
+    const sensors = { disp_line1: "line1", disp_line2: "line2", beep: "beeps" };
+    for (const kind of ["ready", "armed", "trouble", "ac"]) sensors["sensor_" + kind] = kind;
+    return sensors;
+  }
+
   set hass(hass) {
     this._hass = hass;
+    this._useDevice(hass);
     this._scheme=hass.themes?.darkMode?"dark":"light";
     this._kpdline1 = this._hass.states[this._config.disp_line1];
     this._kpdline2 = this._hass.states[this._config.disp_line2];
@@ -576,10 +730,15 @@ _isObject(obj) {
       return this._title ? 9 : 8;
   }
 
-  // The visual editor
-  static getConfigForm() {
-    const entity = (name, domain, required = false) => ({ name, required, selector: { entity: { filter: { domain } } } });
-    const text = (name, required = false) => ({ name, required, selector: { text: {} } });
+  // Without an element, Home Assistant makes a simple editor from getConfigForm
+  static async getConfigElement() {
+    return await loadForm() ? document.createElement("alarm-keypad-card-dsc-editor") : undefined;
+  }
+
+  // The fields of the visual editor
+  static getConfigForm(hass = document.querySelector("home-assistant")?.hass) {
+    const entity = (name, domain) => ({ name, selector: { entity: { filter: { domain } } } });
+    const text = (name) => ({ name, selector: { text: {} } });
     const number = (name, min, max, step, unit) =>
       ({ name, selector: { number: { min, max, step, mode: "box", unit_of_measurement: unit } } });
     const section = (title, schema) => ({ type: "expandable", name: "", flatten: true, title, schema });
@@ -587,7 +746,7 @@ _isObject(obj) {
     const holdKeys = ["stay", "away", "chime", "reset", "exit"];
     const status = ["binary_sensor", "sensor"];
     const labels = {
-      disp_line1: "Display line 1", disp_line2: "Display line 2", beep: "Beeps",
+      device: "Device", disp_line1: "Display line 1", disp_line2: "Display line 2", beep: "Beeps",
       service_type: "Action domain (esphome or mqtt)", service: "Action name, or topic for mqtt",
       sensor_ready: "Ready sensor", sensor_armed: "Armed sensor", sensor_chime: "Chime sensor",
       sensor_trouble: "Trouble sensor", sensor_ac: "AC power sensor",
@@ -595,18 +754,22 @@ _isObject(obj) {
       vibration_duration: "Vibration when a key is pressed", style: "Colors",
     };
     const helpers = {
+      device: "Gives the sensors and the action below, unless you choose others",
       sensor_chime: "The chime icon is hidden without it", sound: "On unless you turn it off",
       sound_path: "Only needed to use your own 1_beep.mp3, 2_beeps.mp3 and 3_beeps.mp3", vibration_duration: "0 turns it off",
     };
     return {
       schema: [
         text("title"),
+        deviceField(hass),
         text("partition"),
-        entity("disp_line1", "sensor", true),
-        entity("disp_line2", "sensor", true),
-        entity("beep", "sensor"),
-        text("service_type", true),
-        text("service", true),
+        section("Display, beeps and action", [
+          entity("disp_line1", "sensor"),
+          entity("disp_line2", "sensor"),
+          entity("beep", "sensor"),
+          text("service_type"),
+          text("service"),
+        ]),
         section("Status icons", ["ready", "armed", "chime", "trouble", "ac"].map((name) => entity("sensor_" + name, status))),
         section("Sound and vibration", [
           { name: "sound", selector: { boolean: {} } }, number("sound_volume", 0, 100, 5, "%"), text("sound_path"),
@@ -625,33 +788,14 @@ _isObject(obj) {
 
 
 static getStubConfig(hass) {
-    const suffix = "_alarm_keypress_partition";
-    const services = Object.keys(hass?.services?.esphome || {}).filter((name) => name.endsWith(suffix));
-    const service = services.find((name) => name.includes("dsc")) || services[0] || "dscalarm" + suffix;
-    const device = service.slice(0, -suffix.length);
-
-    // Finds the sensor of partition 1. Returns the name used in our example yaml files if there is none.
-    const find = (domain, words, example) => {
-      const prefix = domain + "." + device + "_";
-      const ids = Object.keys(hass?.states || {}).filter((id) =>
-        id.startsWith(prefix) && new RegExp("(^|_)" + words + "(_|$)").test(id.slice(prefix.length)) &&
-        !/partition_[2-8]|_[2-8]$/.test(id));
-      return ids.sort((a, b) => a.length - b.length)[0] || prefix + example;
-    };
+    const devices = keypadDevices(hass);
+    const device = devices.find((name) => name.includes("dsc")) || devices[0] || "dscalarm";
 
     return {
 
 title: "DSC Alarm",
+device: device,
 partition: "1",
-service_type: "esphome",
-service: service,
-disp_line1: find("sensor", "line1", "line1_partition_1"),
-disp_line2: find("sensor", "line2", "line2_partition_1"),
-sensor_ready: find("binary_sensor", "ready", "ready_partition_1"),
-sensor_armed: find("binary_sensor", "armed", "armed_partition_1"),
-sensor_trouble: find("binary_sensor", "trouble", "trouble_status"),
-sensor_ac: find("binary_sensor", "ac", "ac_status"),
-beep: find("sensor", "beeps", "beeps_partition_1"),
 text_1: "BYPASS",
 text_2: "SERV",
 text_3: "ALARMS",
@@ -1141,6 +1285,7 @@ icons = css`
 } //class
 
 if (!customElements.get('alarm-keypad-card-dsc')) customElements.define('alarm-keypad-card-dsc', AlarmKeypadCard);
+if (!customElements.get('alarm-keypad-card-dsc-editor')) customElements.define('alarm-keypad-card-dsc-editor', class extends KeypadEditor { card = AlarmKeypadCard; });
 window.customCards = window.customCards || [];
 window.customCards.push({
     type: "alarm-keypad-card-dsc",

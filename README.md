@@ -227,6 +227,8 @@ The card has a visual editor in Home Assistant. These options are not needed, bu
 
 | Option | Default | Use |
 |---|---|---|
+| `device` | | Name of the ESPHome device, for example `dscalarm`. The card then finds the action and the sensors itself, so you don't need to set `service`, `disp_line1` and so on. Anything you do set is used instead of what it finds |
+| `partition` | `1` | The partition of the keypad. It is used to find the sensors, and for keys without a partition in their own settings |
 | `sound` | `true` | Set to `false` to silence the beeps, for example on the dashboard of your phone |
 | `sound_volume` | `100` | Volume of the beeps in percent |
 | `sound_path` | | Only needed to use your own sounds: the folder with your `1_beep.mp3`, `2_beeps.mp3` and `3_beeps.mp3`, for example `/local`. Without it, the browser makes the beeps |
@@ -237,9 +239,11 @@ The card has a visual editor in Home Assistant. These options are not needed, bu
 | `hold_A` to `hold_D` | `true` | The button must be held for 2 seconds to send its command. Set it to `false` for a normal button. It is also off if only `confirm_` is set for the button (only for `alarm-keypad-card`) |
 | `hold_E` to `hold_H` | `false` | The same for the bottom row, for example for a panic button (only for `alarm-keypad-card`) |
 
+With `device`, a status icon gets its sensor from its label: `READY`, `ARMED`, `AWAY`, `STAY`, `TROUBLE`, `BYPASS`, `CHIME` or `AC`. If you use another label, set its sensor yourself, for example `sensor_A`. The labels only matter for `alarm-keypad-card`.
+
 A question mark instead of a status icon means that Home Assistant has no data for that sensor, usually because the ESP is offline.
 
-There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. Its default configuration finds the sensors by itself, and its keys need no configuration. Like on a real keypad, the fire, alert, panic, stay, away, chime, reset and exit keys must be held for 2 seconds. A shorter press does nothing. Set `hold_stay`, `hold_away`, `hold_chime`, `hold_reset` or `hold_exit` to `false` to make one a normal key. The fire, alert and panic keys must always be held.
+There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. It only needs the name of the device, and its keys need no configuration. Like on a real keypad, the fire, alert, panic, stay, away, chime, reset and exit keys must be held for 2 seconds. A shorter press does nothing. Set `hold_stay`, `hold_away`, `hold_chime`, `hold_reset` or `hold_exit` to `false` to make one a normal key. The fire, alert and panic keys must always be held.
 
 ### Panel Card example
 	
@@ -252,6 +256,9 @@ There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, w
 ```
 type: custom:alarm-keypad-card
 title: DSC Keypad
+#instead of the display lines, beep, service and sensors below, you can give only the device and the partition:
+#device: dscalarm
+#partition: 1
 disp_line1: sensor.dscalarm_ln1_1
 disp_line2: sensor.dscalarm_ln2_1
 service_type: esphome
