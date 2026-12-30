@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.14 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.15 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -317,7 +317,6 @@ class AlarmKeypadCard extends LitElement {
         _config: Object,
         _title: String,
         _scheme: String,
-        _hint: String,
         _kpdline1: {
           type: Object,
         },
@@ -511,8 +510,9 @@ class AlarmKeypadCard extends LitElement {
 
   _showHint(text) {
     this._hint = text;
+    this.requestUpdate();
     clearTimeout(this._hintTimer);
-    this._hintTimer = setTimeout(() => this._hint = "", 4000);
+    if (text) this._hintTimer = setTimeout(() => this._showHint(""), 4000);
   }
 
   // A long press must not open the menu of the browser
