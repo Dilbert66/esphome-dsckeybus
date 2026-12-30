@@ -239,7 +239,7 @@ The card has a visual editor in Home Assistant. These options are not needed, bu
 
 A question mark instead of a status icon means that Home Assistant has no data for that sensor, usually because the ESP is offline.
 
-There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. Its default configuration finds the sensors by itself, and its keys need no configuration. Hold the fire, alert and panic keys for 2 seconds to send them. A shorter press does nothing.
+There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. Its default configuration finds the sensors by itself, and its keys need no configuration. Like on a real keypad, the fire, alert, panic, stay, away, chime, reset and exit keys must be held for 2 seconds. A shorter press does nothing. Set `hold_stay`, `hold_away`, `hold_chime`, `hold_reset` or `hold_exit` to `false` to make one a normal key. The fire, alert and panic keys must always be held.
 
 ### Panel Card example
 	

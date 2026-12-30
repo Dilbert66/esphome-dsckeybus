@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.15 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.16 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -170,6 +170,8 @@ function holdKey(event, label, showHint, action) {
   }, options);
 }
 
+const KEY_NAMES = { f: "Fire", a: "Alert", p: "Panic", s: "Stay", w: "Away", c: "Chime", r: "Reset", x: "Exit" };
+
 class AlarmKeypadCard extends LitElement {
 
   _line1=""
@@ -257,32 +259,11 @@ class AlarmKeypadCard extends LitElement {
 
 
         <div id="right_buttons">
- 
-          <div class="keypad_button_row">
-            <button type="button" id="btn_s" class="btn btn-outline-dark keypad_button keypad_button_control" state="s"  @click="${this.setState}" title="stay">
-            <i class="keypad-icon icon-stay_away"></i><div class="keypad_cmd_text">${this._text_stay}</div>
-          </button>
-          </div>
-          <div class="keypad_button_row">
-            <button type="button" id="btn_w" class="btn btn-outline-dark keypad_button keypad_button_control" state="w"  @click="${this.setState}" title="away">
-            <i class="keypad-icon icon-stay_empty"></i><div class="keypad_cmd_text">${this._text_away}</div>
-          </button>
-          </div>
-          <div class="keypad_button_row">
-            <button type="button" id="btn_c" class="btn btn-outline-dark keypad_button keypad_button_control" state="c"  @click="${this.setState}" title="chime">
-          <i class="keypad-icon icon-bell"></i>
-          </button>
-          </div>
-          <div class="keypad_button_row">
-            <button type="button" id="btn_r" class="btn btn-outline-dark keypad_button keypad_button_control" state="r"  @click="${this.setState}" title="reset">
-          <i class="keypad-icon icon-refresh"></i>
-          </button>
-          </div>
-          <div class="keypad_button_row">
-            <button type="button" id="btn_x" class="btn btn-outline-dark keypad_button keypad_button_control" state="x"  @click="${this.setState}" title="exit">
-            <i class="keypad-icon icon-exit"></i>
-          </button>
-          </div>
+          ${this._commandButton("s", "stay_away", this._text_stay)}
+          ${this._commandButton("w", "stay_empty", this._text_away)}
+          ${this._commandButton("c", "bell")}
+          ${this._commandButton("r", "refresh")}
+          ${this._commandButton("x", "exit")}
         </div> <!-- right -->
 
      </div> <!-- buttons -->
@@ -295,6 +276,20 @@ class AlarmKeypadCard extends LitElement {
       <audio id="chime" src="${this._soundPath}/3_beeps.mp3"></audio>` : ''}
     `;
 
+  }
+
+  _commandButton(key, icon, text) {
+    const name = KEY_NAMES[key];
+    const id = name.toLowerCase();
+    const hold = (this._config["hold_" + id] ?? true) && this["_cmd_" + id] !== "";
+    return html`
+          <div class="keypad_button_row">
+            <button type="button" id="btn_${key}" class="btn btn-outline-dark keypad_button keypad_button_control${hold ? " hold" : ""}" state="${key}"
+              title="${name}${hold ? ": hold for 2 seconds" : ""}" @click="${hold ? null : this.setState}"
+              @pointerdown="${hold ? this.holdState : null}" @keydown="${hold ? this.holdState : null}" @contextmenu="${hold ? this.noMenu : null}">
+              <i class="keypad-icon icon-${icon}"></i>${text !== undefined ? html`<div class="keypad_cmd_text">${text}</div>` : ''}
+            </button>
+          </div>`;
   }
 
   // Shows a question mark while there is no data, so that an offline panel does not look disarmed
@@ -501,10 +496,10 @@ class AlarmKeypadCard extends LitElement {
   }
 
 
-  // The emergency keys must be held, so that a stray tap does nothing
+  // The emergency keys must always be held, so that a stray tap does nothing
   holdState(e) {
     const button = e.currentTarget;
-    const name = { f: "Fire", a: "Alert", p: "Panic" }[button.getAttribute("state")];
+    const name = KEY_NAMES[button.getAttribute("state")];
     holdKey(e, name, (text) => this._showHint(text), () => this.setState({ currentTarget: button }));
   }
 
@@ -589,6 +584,7 @@ _isObject(obj) {
       ({ name, selector: { number: { min, max, step, mode: "box", unit_of_measurement: unit } } });
     const section = (title, schema) => ({ type: "expandable", name: "", flatten: true, title, schema });
     const keys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "star", "pound", "stay", "away"];
+    const holdKeys = ["stay", "away", "chime", "reset", "exit"];
     const status = ["binary_sensor", "sensor"];
     const labels = {
       disp_line1: "Display line 1", disp_line2: "Display line 2", beep: "Beeps",
@@ -616,12 +612,13 @@ _isObject(obj) {
           { name: "sound", selector: { boolean: {} } }, number("sound_volume", 0, 100, 5, "%"), text("sound_path"),
           number("vibration_duration", 0, 500, 5, "ms"),
         ]),
+        section("Keys that must be held for 2 seconds", holdKeys.map((name) => ({ name: "hold_" + name, selector: { boolean: {} } }))),
         section("Text under the keys", keys.map((name) => text("text_" + name))),
         section("Size and colors", [number("scale", 0.3, 3, 0.05), { name: "style", selector: { object: {} } }]),
       ],
       computeLabel: (item) => labels[item.name] || item.title ||
-        (item.name.startsWith("text_") ? "Key " + item.name.slice(5) : item.name.charAt(0).toUpperCase() + item.name.slice(1)),
-      computeHelper: (item) => helpers[item.name],
+        (item.name.startsWith("text_") ? "Key " + item.name.slice(5) : item.name.startsWith("hold_") ? "Hold " + item.name.slice(5) : item.name.charAt(0).toUpperCase() + item.name.slice(1)),
+      computeHelper: (item) => helpers[item.name] ?? (item.name.startsWith("hold_") ? "On unless you turn it off" : undefined),
     };
   }
 
@@ -668,6 +665,11 @@ text_star: "SELECT",
 text_pound: "ENTER",
 text_stay: "STAY",
 text_away: "AWAY",
+hold_stay: true,
+hold_away: true,
+hold_chime: true,
+hold_reset: true,
+hold_exit: true,
 sound: true,
 sound_volume: 100,
 vibration_duration: 5,
