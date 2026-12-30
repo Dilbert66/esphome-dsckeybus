@@ -1,4 +1,4 @@
-console.info("%c  ALARM-KEYPAD-CARD %c v0.5.4 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  ALARM-KEYPAD-CARD %c v0.5.5 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -36,6 +36,7 @@ return { LitElement: ft, html: q, css: r, nothing: G };
 // End of Lit
 
 const FUNCTION_KEYS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const HOLD_KEYS = ["A", "B", "C", "D"]; // must be held unless the configuration says otherwise
 const DIGIT_KEYS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "#"];
 
 // "*" and "#" are called "star" and "pound" in the configuration
@@ -282,7 +283,9 @@ class AlarmKeypadCard extends LitElement {
 
     // Only buttons that send something can be held
     _mustHold(key) {
-        return FUNCTION_KEYS.includes(key) && Boolean(this._config["hold_" + key] && this._config["cmd_" + key]) && !this._isDisabled(key);
+        const c = this._config;
+        const hold = c["hold_" + key] ?? (HOLD_KEYS.includes(key) && !c["confirm_" + key]);
+        return Boolean(FUNCTION_KEYS.includes(key) && hold && c["cmd_" + key]) && !this._isDisabled(key);
     }
 
     _line(id, offlineText) {
@@ -414,7 +417,7 @@ class AlarmKeypadCard extends LitElement {
         const isFunction = FUNCTION_KEYS.includes(key);
         const command = isFunction ? c["cmd_" + key] : c["key_" + configName(key)];
         if (command == null || command == "") return;
-        if (isFunction && c["confirm_" + key] && !c["hold_" + key] && !this.confirmState(c["button_" + key] ?? key)) return;
+        if (isFunction && c["confirm_" + key] && !this._mustHold(key) && !this.confirmState(c["button_" + key] ?? key)) return;
         this.vibrate();
         this._hass.callService(c.service_type, c.service, command);
     }
@@ -452,6 +455,7 @@ class AlarmKeypadCard extends LitElement {
             view_pad: "On unless you turn it off", sound: "On unless you turn it off",
             sound_path: "Only needed to use your own 1_beep.mp3, 2_beeps.mp3 and 3_beeps.mp3", vibration_duration: "0 turns it off",
         };
+        for (const name of HOLD_KEYS) helpers["hold_" + name] = "On unless you turn it off or ask for confirmation";
         return {
             schema: [
                 text("title"),
@@ -567,7 +571,7 @@ class AlarmKeypadCard extends LitElement {
             if (keys) config["cmd_" + name] = { keys: keys, partition: 1 };
             config["button_disabled_" + name] = !keys;
             config["confirm_" + name] = false;
-            config["hold_" + name] = false;
+            config["hold_" + name] = HOLD_KEYS.includes(name);
         }
 
         const texts = isDsc ?
