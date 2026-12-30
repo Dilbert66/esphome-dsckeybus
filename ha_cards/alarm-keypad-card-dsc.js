@@ -1,4 +1,4 @@
-console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.13 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  Alarm-keypad-card-dsc \n%c Version 0.1.14 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -129,6 +129,47 @@ function setBeeps(keypad, count, volume) {
 return setBeeps;
 })();
 
+const HOLD_MS = 2000;
+
+// Runs an action once a key has been held down for 2 seconds, so that a stray tap can't set off an alarm.
+// Call it on the pointerdown and keydown events of the key. Letting go, sliding off the key, a second finger,
+// another key or leaving the page cancels it. The key has the class "holding" in the meantime.
+// `showHint` gets the texts that tell what to do and when it is done.
+function holdKey(event, label, showHint, action) {
+  const key = event.currentTarget;
+  if ("key" in event) {
+    if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
+  }
+  showHint(`Hold ${label} for 2 seconds`);
+  if (!("key" in event) && (!event.isPrimary || event.button !== 0)) return;
+
+  const listeners = new AbortController();
+  const stop = () => {
+    clearTimeout(timer);
+    listeners.abort();
+    key.classList.remove("holding");
+  };
+  const finish = () => {
+    stop();
+    if (!key.isConnected) return;
+    action();
+    showHint(`${label} pressed`);
+  };
+  // The short extra wait lets a release that a busy page has not handled yet go first
+  let timer = window.setTimeout(() => (timer = window.setTimeout(finish, 30)), HOLD_MS);
+  key.classList.add("holding");
+
+  const options = { capture: true, signal: listeners.signal };
+  for (const type of ["pointerup", "pointercancel", "pointerdown", "keyup", "blur"])
+    window.addEventListener(type, stop, options);
+  window.addEventListener("keydown", (e) => e.repeat || stop(), options);
+  document.addEventListener("visibilitychange", stop, options);
+  window.addEventListener("pointermove", (e) => {
+    const target = key.getRootNode().elementFromPoint(e.clientX, e.clientY);
+    if (!key.contains(target)) stop();
+  }, options);
+}
+
 class AlarmKeypadCard extends LitElement {
 
   _line1=""
@@ -138,6 +179,7 @@ class AlarmKeypadCard extends LitElement {
   _styleNames=[];
   _rendered=false;
   _soundCount=0;
+  _hint="";
 
   render() {
     this._rendered=true;
@@ -153,6 +195,7 @@ class AlarmKeypadCard extends LitElement {
             <div id="second_line">${this._line2}</div>
           </div>
           ${this._beeps ? html`<div id="beep_line" title="${this._beeps} beep(s)"><ha-icon icon="mdi:bell-ring"></ha-icon>${this._beeps}</div>` : ''}
+          <div id="hint" role="status">${this._hint}</div>
         </div>
         <div class="status_icons">
           ${this._statusIcon("ready", "icon-check", "Ready", "var(--sensorok)")}
@@ -173,17 +216,17 @@ class AlarmKeypadCard extends LitElement {
             <button type="button" id="btn_>" class="btn btn-outline-dark keypad_button keypad_button_small" state=">"  @click="${this.setState}" title=">" >&gt;</button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_f" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_fire" state="f"  @click="${this.confirmState}" title="Fire">
+            <button type="button" id="btn_f" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_fire hold" state="f"  @pointerdown="${this.holdState}" @keydown="${this.holdState}" @contextmenu="${this.noMenu}" title="Fire: hold for 2 seconds">
           <i class="keypad-icon icon-flame" ></i>
           </button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_a" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_alert" state="a"  @click="${this.confirmState}" title="Alert">
+            <button type="button" id="btn_a" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_alert hold" state="a"  @pointerdown="${this.holdState}" @keydown="${this.holdState}" @contextmenu="${this.noMenu}" title="Alert: hold for 2 seconds">
             <i class="keypad-icon icon-alert" ></i>
           </button>
           </div>
           <div class="keypad_button_row">
-            <button type="button" id="btn_p" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_panic" state="p"  @click="${this.confirmState}" title="Panic">
+            <button type="button" id="btn_p" class="btn btn-outline-dark keypad_button keypad_button_slim keypad_button_panic hold" state="p"  @pointerdown="${this.holdState}" @keydown="${this.holdState}" @contextmenu="${this.noMenu}" title="Panic: hold for 2 seconds">
             <i class="keypad-icon icon-thief" ></i>
           </button>
            </div>
@@ -274,6 +317,7 @@ class AlarmKeypadCard extends LitElement {
         _config: Object,
         _title: String,
         _scheme: String,
+        _hint: String,
         _kpdline1: {
           type: Object,
         },
@@ -458,18 +502,23 @@ class AlarmKeypadCard extends LitElement {
   }
 
 
-confirmState(e)   {
-var key=e.currentTarget.getAttribute('state');
-let msg="";
-switch (key) {
-    case 'a':msg="Alert";break;
-    case 'f':msg="Fire";break;
-    case 'p':msg="Panic";break;
-    default:break;
-}
-if (confirm("Are you sure you want to trigger the "+msg + " command" ) == true)
-    this.setState(e);
-}
+  // The emergency keys must be held, so that a stray tap does nothing
+  holdState(e) {
+    const button = e.currentTarget;
+    const name = { f: "Fire", a: "Alert", p: "Panic" }[button.getAttribute("state")];
+    holdKey(e, name, (text) => this._showHint(text), () => this.setState({ currentTarget: button }));
+  }
+
+  _showHint(text) {
+    this._hint = text;
+    clearTimeout(this._hintTimer);
+    this._hintTimer = setTimeout(() => this._hint = "", 4000);
+  }
+
+  // A long press must not open the menu of the browser
+  noMenu(e) {
+    e.preventDefault();
+  }
 
 _isObject(obj) {
   return obj === Object(obj);
@@ -931,6 +980,51 @@ i.keypad-icon.no-data {
 
       .keypad_button_alert .keypad-icon {
         color: var(--sensortrouble);
+      }
+
+      /* fills up while the key is held */
+      .hold {
+        position: relative;
+        isolation: isolate;
+        touch-action: none;
+        -webkit-touch-callout: none;
+      }
+      .hold::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background-color: var(--sensorarmed);
+        opacity: 0.3;
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      /* the pressed color would hide the text */
+      button.hold.holding {
+        background-color: var(--buttonbgcolor);
+      }
+      .hold.holding::before {
+        transform: none;
+        transition: transform 2s linear;
+      }
+      #hint {
+        position: absolute;
+        left: 8px;
+        bottom: -9px;
+        padding: 0 8px;
+        border-radius: 9px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        line-height: 18px;
+        white-space: nowrap;
+        background-color: #b71c1c;
+        color: #fff;
+      }
+      #hint:empty {
+        display: none;
+      }
+      .hold.keypad_button_alert::before {
+        background-color: var(--sensortrouble);
       }
 
       .keypad_cmd_text {

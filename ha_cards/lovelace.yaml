@@ -128,6 +128,10 @@ button_disabled_E: true
 button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
+#protect a button against accidental presses: hold it for 2 seconds, or confirm a pop-up. For A to H, both off by default.
+#If a button has both, only the hold is used
+#hold_H: true
+#confirm_H: true
 scale: 1
 button_left: false
 view_bottom: true
@@ -234,6 +238,10 @@ button_disabled_E: true
 button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
+#protect a button against accidental presses: hold it for 2 seconds, or confirm a pop-up. For A to H, both off by default.
+#If a button has both, only the hold is used
+#hold_H: true
+#confirm_H: true
 view_bottom: true
 scale: 1
 view_status_2: false

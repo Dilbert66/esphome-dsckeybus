@@ -1,4 +1,4 @@
-console.info("%c  ALARM-KEYPAD-CARD %c v0.5.3 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
+console.info("%c  ALARM-KEYPAD-CARD %c v0.5.4 ", "color: orange; font-weight: bold; background: black", "color: white; font-weight: bold; background: dimgray");
 
 // Lit 3.3.1 (https://lit.dev), built in so that the card also works without internet.
 // From https://github.com/lit/dist/blob/3.3.1/core/lit-core.min.js
@@ -141,6 +141,47 @@ function setBeeps(keypad, count, volume) {
 return setBeeps;
 })();
 
+const HOLD_MS = 2000;
+
+// Runs an action once a key has been held down for 2 seconds, so that a stray tap can't set off an alarm.
+// Call it on the pointerdown and keydown events of the key. Letting go, sliding off the key, a second finger,
+// another key or leaving the page cancels it. The key has the class "holding" in the meantime.
+// `showHint` gets the texts that tell what to do and when it is done.
+function holdKey(event, label, showHint, action) {
+    const key = event.currentTarget;
+    if ("key" in event) {
+        if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
+    }
+    showHint(`Hold ${label} for 2 seconds`);
+    if (!("key" in event) && (!event.isPrimary || event.button !== 0)) return;
+
+    const listeners = new AbortController();
+    const stop = () => {
+        clearTimeout(timer);
+        listeners.abort();
+        key.classList.remove("holding");
+    };
+    const finish = () => {
+        stop();
+        if (!key.isConnected) return;
+        action();
+        showHint(`${label} pressed`);
+    };
+    // The short extra wait lets a release that a busy page has not handled yet go first
+    let timer = window.setTimeout(() => (timer = window.setTimeout(finish, 30)), HOLD_MS);
+    key.classList.add("holding");
+
+    const options = { capture: true, signal: listeners.signal };
+    for (const type of ["pointerup", "pointercancel", "pointerdown", "keyup", "blur"])
+        window.addEventListener(type, stop, options);
+    window.addEventListener("keydown", (e) => e.repeat || stop(), options);
+    document.addEventListener("visibilitychange", stop, options);
+    window.addEventListener("pointermove", (e) => {
+        const target = key.getRootNode().elementFromPoint(e.clientX, e.clientY);
+        if (!key.contains(target)) stop();
+    }, options);
+}
+
 class AlarmKeypadCard extends LitElement {
 
     _rendered = false;
@@ -148,6 +189,7 @@ class AlarmKeypadCard extends LitElement {
     _beeps = 0;
     _watched = [];
     _styleNames = [];
+    _hint = "";
 
     render() {
         if (!this._config) return nothing;
@@ -166,6 +208,7 @@ class AlarmKeypadCard extends LitElement {
                         <div id="display_line2">${this._line(c.disp_line2, "")}</div>
                       </div>
                       ${this._beeps ? html`<div id="beep_line" title="${this._beeps} beep(s)"><ha-icon icon="mdi:bell-ring"></ha-icon>${this._beeps}</div>` : ''}
+                      <div id="hint" role="status">${this._hint}</div>
                     </div>` : ""}
                   ${c.view_status ?? true ? this._statusRow(["A", "B", "C", "D"]) : ""}
                   ${c.view_status_2 ?? false ? this._statusRow(["E", "F", "G", "H"]) : ""}
@@ -224,15 +267,22 @@ class AlarmKeypadCard extends LitElement {
     _button(key) {
         const isFunction = FUNCTION_KEYS.includes(key);
         const label = isFunction ? this._config["button_" + key] ?? key : key;
+        const hold = this._mustHold(key);
         return html`
-            <button type="button" class="mdc-button mdc-button--outlined${isFunction ? "" : " digit"}${this._isDisabled(key) ? " disabled" : ""}"
-              state="${key}" title="${label}" @click="${this.setState}"
+            <button type="button" class="mdc-button mdc-button--outlined${isFunction ? "" : " digit"}${this._isDisabled(key) ? " disabled" : ""}${hold ? " hold" : ""}"
+              state="${key}" title="${label}${hold ? ": hold for 2 seconds" : ""}" @click="${hold ? nothing : this.setState}"
+              @pointerdown="${hold ? this.holdState : nothing}" @keydown="${hold ? this.holdState : nothing}" @contextmenu="${hold ? this.noMenu : nothing}"
               >${label}${isFunction ? "" : html`<div class="keypad_cmd_text">${this._config["text_" + configName(key)] ?? ""}</div>`}</button>`;
     }
 
     _isDisabled(key) {
         return FUNCTION_KEYS.includes(key) &&
             Boolean(this._config["button_disabled_" + key] || this._config["cmd_" + key] == "disabled");
+    }
+
+    // Only buttons that send something can be held
+    _mustHold(key) {
+        return FUNCTION_KEYS.includes(key) && Boolean(this._config["hold_" + key] && this._config["cmd_" + key]) && !this._isDisabled(key);
     }
 
     _line(id, offlineText) {
@@ -337,6 +387,25 @@ class AlarmKeypadCard extends LitElement {
         else window.dispatchEvent(new CustomEvent("haptic", { detail: "light" }));
     }
 
+    // Holding a button takes the place of the confirmation
+    holdState(e) {
+        const button = e.currentTarget;
+        const key = button.getAttribute('state');
+        holdKey(e, this._config["button_" + key] || key, (text) => this._showHint(text), () => this.setState({ currentTarget: button }));
+    }
+
+    _showHint(text) {
+        this._hint = text;
+        this.requestUpdate();
+        clearTimeout(this._hintTimer);
+        if (text) this._hintTimer = setTimeout(() => this._showHint(""), 4000);
+    }
+
+    // A long press must not open the menu of the browser
+    noMenu(e) {
+        e.preventDefault();
+    }
+
     setState(e) {
         const key = e.currentTarget.getAttribute('state');
         // The disabled style only blocks the mouse, not the keyboard
@@ -345,7 +414,7 @@ class AlarmKeypadCard extends LitElement {
         const isFunction = FUNCTION_KEYS.includes(key);
         const command = isFunction ? c["cmd_" + key] : c["key_" + configName(key)];
         if (command == null || command == "") return;
-        if (isFunction && c["confirm_" + key] && !this.confirmState(c["button_" + key] ?? key)) return;
+        if (isFunction && c["confirm_" + key] && !c["hold_" + key] && !this.confirmState(c["button_" + key] ?? key)) return;
         this.vibrate();
         this._hass.callService(c.service_type, c.service, command);
     }
@@ -410,6 +479,7 @@ class AlarmKeypadCard extends LitElement {
                     text("button_" + name),
                     { name: "cmd_" + name, selector: { object: {} } },
                     toggle("confirm_" + name),
+                    toggle("hold_" + name),
                     toggle("button_disabled_" + name),
                 ])),
                 section("Keys", DIGIT_KEYS.flatMap((key) => [
@@ -429,6 +499,7 @@ class AlarmKeypadCard extends LitElement {
                 if ((match = item.name.match(/^button_(.)$/))) return "Label of button " + match[1];
                 if ((match = item.name.match(/^cmd_(.)$/))) return "Action data of button " + match[1];
                 if (/^confirm_/.test(item.name)) return "Ask for confirmation";
+                if (/^hold_/.test(item.name)) return "Must be held for 2 seconds";
                 if (/^button_disabled_/.test(item.name)) return "Disabled";
                 if ((match = item.name.match(/^text_(.+)$/))) return "Text under key " + match[1];
                 if ((match = item.name.match(/^key_(.+)$/))) return "Action data of key " + match[1];
@@ -496,6 +567,7 @@ class AlarmKeypadCard extends LitElement {
             if (keys) config["cmd_" + name] = { keys: keys, partition: 1 };
             config["button_disabled_" + name] = !keys;
             config["confirm_" + name] = false;
+            config["hold_" + name] = false;
         }
 
         const texts = isDsc ?
@@ -745,6 +817,48 @@ ha-card[color-scheme="light"] {
           color: var(--sensorlabel, inherit);
           font-size: 10px;
           font-weight: normal;
+        }
+
+        /* fills up while the key is held */
+        .hold {
+          position: relative;
+          isolation: isolate;
+          touch-action: none;
+          -webkit-touch-callout: none;
+        }
+        .hold::before {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          inset: 0;
+          background-color: var(--sensorarmed);
+          opacity: 0.3;
+          transform: scaleX(0);
+          transform-origin: left;
+        }
+        /* the pressed color would hide the text */
+        button.hold.holding {
+          background-color: var(--buttonbg);
+        }
+        .hold.holding::before {
+          transform: none;
+          transition: transform 2s linear;
+        }
+        #hint {
+          position: absolute;
+          left: 8px;
+          bottom: -9px;
+          padding: 0 8px;
+          border-radius: 9px;
+          font-size: 0.75rem;
+          font-weight: bold;
+          line-height: 18px;
+          white-space: nowrap;
+          background-color: #b71c1c;
+          color: #fff;
+        }
+        #hint:empty {
+          display: none;
         }
 
         .keypad_cmd_text {
