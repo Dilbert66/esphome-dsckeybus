@@ -2,6 +2,8 @@
 
 Interface board between a DSC PowerSeries Keybus and an ESP32-C3 Super Mini.
 
+**V2.2 has not been built or tested yet.** Only the design files have been checked. We recommend that you wait with ordering this board until it has been tested. If you build one anyway, check it carefully before you connect it to your panel.
+
 ![Board](pcb.png)
 
 ## Power
