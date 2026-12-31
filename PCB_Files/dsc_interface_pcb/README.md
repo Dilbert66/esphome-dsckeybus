@@ -1,0 +1,73 @@
+# DSC interface, MOSFET version (V2.2)
+
+Interface board between a DSC PowerSeries Keybus and an ESP32-C3 Super Mini.
+
+![Board](pcb.png)
+
+## Power
+
+The board can power the ESP32 from the panel (12V to 5V) or from USB.
+
+| Power from | JP1 shunt |
+|---|---|
+| Panel | Fitted |
+| USB | **Removed** |
+
+**Remove the JP1 shunt before plugging in a USB cable.** The 5V pin of the ESP32-C3 Super Mini is usually wired straight to USB 5V. D1 stops USB from feeding the converter (U2), but it does not stop the panel supply from reaching the USB port.
+
+The panel and USB grounds are connected together. This board is not isolated.
+
+Before fitting the ESP32 for the first time, fit the JP1 shunt, connect 12V and check for about 4.7V to 5V on its 5V pad.
+
+## Connections
+
+J1, from pin 1: yellow (clock), green (data), red (12V), black (GND).
+
+J2 is optional. It gives access to 3V3, clock, data and GND for use with another ESP board.
+
+## ESPHome configuration
+
+```yaml
+  # ESP32-C3 Super Mini
+  dscclockpin: "5"
+  dscreadpin: "6"
+  dscwritepin: "6"
+```
+
+The read and write pins are the same, as the green line is bidirectional. The pins for other ESP boards are in the schematic.
+
+## Parts
+
+| Ref | Part |
+|---|---|
+| U1 | ESP32-C3 Super Mini |
+| Q1, Q2 | 2N7000 |
+| R1, R2 | 10k |
+| J1 | 4 position 5mm screw terminal |
+| J2 | 4 pin 2.54mm header (optional) |
+| F1 | Bel 0ZRE0025FF, 250mA hold resettable fuse |
+| D1 | 1N5817 |
+| D2 | P6KE18A (unidirectional, not P6KE18CA). Surge protection, can be left out |
+| C1 | 10uF 35V electrolytic, 5mm diameter, 2mm lead spacing |
+| C2 | 22uF 16V electrolytic, 5mm diameter, 2mm lead spacing |
+| U2 | Recom R-78E5.0-0.5 |
+| JP1 | 2 pin 2.54mm header with a shunt |
+
+U2 alternative: Mornsun K7805-500R3, the through-hole version and not the SMD K7805JT. It needs C1 and C2 fitted, both low ESR, with C1 rated 50V.
+
+Notes:
+- R1 and R2 can be omitted, as the ESP32 GPIO pins are set to input_pullup.
+- Q1 and Q2 can be other low power N-channel MOSFETs. Check the pin order, as some are reversed, such as the BS170.
+- Yellow and green need no pull-ups on this board, as the panel already has them.
+
+## Files
+
+- `dsc_interface_pcb.kicad_pro`, `.kicad_sch`, `.kicad_pcb`: KiCad 10 project
+- `schematic.pdf`: schematic
+- `gerbers.zip`: gerber and drill files to send to a PCB manufacturer
+
+## Changes in V2.2
+
+- Added a 12V to 5V supply, so the ESP32 can be powered from the panel
+- Removed the 12V output terminal (J3)
+- Moved the ESP32 and re-routed the board for more clearance around the WiFi antenna
