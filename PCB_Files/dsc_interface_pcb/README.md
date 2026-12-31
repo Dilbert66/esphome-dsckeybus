@@ -38,6 +38,14 @@ J2 is optional. It gives access to 3V3, clock, data and GND for use with another
 
 The read and write pins are the same, as the green line is bidirectional. The pins for other ESP boards are in the schematic.
 
+## Schematic
+
+[![Schematic](schematic.png)](schematic.pdf)
+
+**Note:** Q1 and Q2 convert between the 12V of the Keybus and the 3.3V of the ESP32. The yellow line (clock) is only read. The green line (data) works in both directions through Q2, so it needs only one ESP32 pin for reading and writing.
+
+The power supply at the bottom makes 5V for the ESP32 from the red wire. JP1 connects it to the ESP32, see [Power](#power). J2 is crossed out because it is optional and not fitted.
+
 ## Parts
 
 | Ref | Part |
@@ -65,7 +73,7 @@ Notes:
 ## Files
 
 - `dsc_interface_pcb.kicad_pro`, `.kicad_sch`, `.kicad_pcb`: KiCad 10 project
-- `schematic.pdf`: schematic
+- `schematic.pdf`, `schematic.png`: schematic
 - `gerbers.zip`: gerber and drill files to send to a PCB manufacturer
 
 ## Changes in V2.2
