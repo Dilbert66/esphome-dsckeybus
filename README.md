@@ -433,7 +433,7 @@ Command payload to set an alarm state: {"state":"&lt;alarmstate&gt;","partition"
 
 Sensor data will follow the HA MQTT discovery format. See here for details: https://www.home-assistant.io/docs/mqtt/discovery/
 
-If you prefer to use Arduino instead of ESPHome, I've also provided an Arduino example sketch in the mqtt_example folder.  Follow the instructions at the top of the file.
+The old Arduino MQTT example is retired: it was out of date, and ESPHome does the same with the settings above. You can still find the [last version](https://github.com/Dilbert66/esphome-dsckeybus/tree/1d5f9fa4414892d4aded9702d9f28310f0ee8e4b/Mqtt_Example) in the history, but it is no longer supported.
 	
 ## Wiring
 ### Mosfet level converter version - recommended
