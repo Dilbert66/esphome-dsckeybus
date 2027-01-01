@@ -17,6 +17,8 @@ The board can power the ESP32 from the panel (12V to 5V) or from USB.
 
 **Remove the JP1 shunt before plugging in a USB cable.** The 5V pin of the ESP32-C3 Super Mini is usually wired straight to USB 5V. D1 stops USB from feeding the converter (U2), but it does not stop the panel supply from reaching the USB port.
 
+JP1 pin 1, marked **5V** on the board, is the 5V from the converter (about 4.7V after D1). It can be used as a 5V source for something else, with or without the shunt fitted. Pin 2, marked **ESP**, goes to the 5V pin of the ESP32. The supply can give up to 0.5A in total, including the ESP32, so keep the extra load small.
+
 The panel and USB grounds are connected together. This board is not isolated.
 
 Before fitting the ESP32 for the first time, fit the JP1 shunt, connect 12V and check for about 4.7V to 5V on its 5V pad.
@@ -63,7 +65,9 @@ The power supply at the bottom makes 5V for the ESP32 from the red wire. JP1 con
 | U2 | Recom R-78E5.0-0.5 |
 | JP1 | 2 pin 2.54mm header with a shunt |
 
-U2 alternative: Mornsun K7805-500R3, the through-hole version and not the SMD K7805JT. It needs C1 and C2 fitted, both low ESR, with C1 rated 50V.
+U2 alternatives:
+- Recom R-78E5.0-1.0. It has the same pins and size. Keep F1 at 250mA, as the board does not need the extra current.
+- Mornsun K7805-500R3, the through-hole version and not the SMD K7805JT. It needs C1 and C2 fitted, both low ESR, with C1 rated 50V.
 
 Notes:
 - R1 and R2 can be omitted, as the ESP32 GPIO pins are set to input_pullup.
@@ -79,5 +83,6 @@ Notes:
 ## Changes in V2.2
 
 - Added a 12V to 5V supply, so the ESP32 can be powered from the panel
+- Marked the 5V and ESP pins of JP1
 - Removed the 12V output terminal (J3)
 - Moved the ESP32 and re-routed the board for more clearance around the WiFi antenna

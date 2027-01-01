@@ -6224,7 +6224,7 @@
 	)
 	(text "Power supply: panel 12V to ESP 5V"
 		(exclude_from_sim no)
-		(at 30.48 124.46 0)
+		(at 30.48 121.920 0)
 		(effects
 			(font
 				(size 1.6 1.6)
@@ -6233,9 +6233,19 @@
 		)
 		(uuid "bef76ba8-eadc-492b-9ebc-a27f2e871943")
 	)
-	(text "Remove JP1 before plugging in USB: the ESP 5V pin is usually wired straight to USB 5V.\nD1 stops USB feeding U2, but does not stop the panel supply reaching the USB port.\nU2 alternative: Mornsun K7805-500R3 (through-hole version, not the SMD K7805JT). Needs C1 and C2 fitted (low ESR, C1 rated 50V)."
+	(text "Pin 1 (left): 5V from U2"
 		(exclude_from_sim no)
-		(at 30.48 128.905 0)
+		(at 135.89 149.86 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "0b668475-ddf0-4108-9cce-2e190e7a8d46")
+	)
+	(text "Remove JP1 before plugging in USB: the ESP 5V pin is usually wired straight to USB 5V.\nD1 stops USB feeding U2, but does not stop the panel supply reaching the USB port.\nJP1 pin 1 can be used as a 5V source (about 4.7V after D1). It is marked 5V on the board, pin 2 is marked ESP.\nU2 alternative: Recom R-78E5.0-1.0 (same pins and size). Keep F1 at 250mA.\nU2 alternative: Mornsun K7805-500R3 (through-hole version, not the SMD K7805JT). Needs C1 and C2 fitted (low ESR, C1 rated 50V)."
+		(exclude_from_sim no)
+		(at 30.48 126.365 0)
 		(effects
 			(font
 				(size 1.27 1.27)

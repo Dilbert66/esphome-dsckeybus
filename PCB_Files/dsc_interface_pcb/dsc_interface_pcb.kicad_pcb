@@ -6646,6 +6646,52 @@
 		(layer "Edge.Cuts")
 		(uuid "cd1e2e92-bfe0-4913-8604-bab4113a44de")
 	)
+	(gr_text "5V"
+		(at 119.5 64.35 0)
+		(layer "F.SilkS")
+		(uuid "6f6d8d4f-ac9d-4246-ab0e-f91c3b5b2b38")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "5V"
+		(at 119.5 64.35 0)
+		(layer "B.SilkS")
+		(uuid "3fdbe5bc-7377-4a16-958d-56b3d3953fc9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "ESP"
+		(at 122.04 64.35 0)
+		(layer "F.SilkS")
+		(uuid "f4c3c4f7-3d13-4a6e-8f0f-3b972c56576b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "ESP"
+		(at 122.04 64.35 0)
+		(layer "B.SilkS")
+		(uuid "20514a21-0da2-4b0f-a4ef-c3d5070c7f80")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+			(justify mirror)
+		)
+	)
 	(gr_text "GRN"
 		(at 99 76.5 0)
 		(layer "F.SilkS")
