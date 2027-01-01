@@ -4,11 +4,24 @@ If you like this project and wish to supplement my coffee intake, please click t
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/Dilbert66)
 
-This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES] (https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 modules.  Dsc Classic series is not currently supported.  
+This is an implementation of an ESPHOME custom component to interface directly to a [DSC POWERSERIES](https://www.dsc.com/dsc-security-products/g/PowerSeries/4)  alarm system using the keybus interface and  very inexpensive ESP32 or ESP8266 modules.
 
-*** NOTE *** : The ESP8266 is no longer supported due to it having inadequate resources needed to run the current code base since ESPHome version 2025.7  
+For the older DSC Classic panels (PC1500, PC1550, PC2550 and PC3000), use [esphome-dscClassic](https://github.com/Dilbert66/esphome-dscClassic) instead. It is experimental, because it hasn't been tested with a real panel yet.
+
+**NOTE:** An ESP32 is recommended. The ESP8266 will also work, but it has much less memory, which limits what else you can run on it, and it supports up to 4 partitions instead of 8.
 
 Using a heavily modified DSC keybus interface library from https://github.com/taligentx/dscKeybusInterface, it provides full read and write control of the alarm system. The idea and yaml code is based on the DIY example at: https://github.com/Margriko/Paradox-ESPHome.
+
+## Optional add-ons
+
+These work with this project and are in my [esphome-components](https://github.com/Dilbert66/esphome-components) repository:
+
+- **[Web keypad](https://github.com/Dilbert66/esphome-components#web-keypad)**: a web page with a virtual keypad and all your sensors, served by the device itself. It works with or without Home Assistant.
+- **[Telegram bot](https://github.com/Dilbert66/esphome-components#telegram-bot)**: control the alarm and get its messages from your phone, without any other server. It doesn't run on the ESP8266.
+
+**Upgrading?** Read the [upgrade notes](https://github.com/Dilbert66/esphome-components#upgrading-from-an-earlier-version) first, because some recent changes can affect a configuration that already works.
+
+## Installation
 
 This library is designed around the "external components" feature of ESPHome (https://esphome.io/components/external_components.html).  The previous version of this library was using the older "custom components" feature which is being deprecated.  Using external components is a much better alternative and allows for much easier install and customization.
 
@@ -79,7 +92,7 @@ alarm_control_panel:
         code_arm_required: false
         
         arm_away:
-           action: esphome.dscalarm_alarm_arm_away
+			action: esphome.dscalarm_alarm_arm_away
                   
         arm_home:
            action: esphome.dscalarm_alarm_arm_home
@@ -129,7 +142,7 @@ alarm_control_panel:
               code: '{{code}}'  
           
         disarm:
-          - service: esphome.dscalarm_set_alarm_state
+           action: esphome.dscalarm_set_alarm_state
             data_template:
               partition: 2
               state: "D"
@@ -196,7 +209,7 @@ alarm_control_panel:
 ```	 
 
 ## Custom Alarm Panel Card
-I've added a sample lovelace alarm-panel card copied from the repository at https://github.com/GalaxyGateway/HA-Cards. I've customized it to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` and `*.mp3` files from the ha_keypad_card folder into the `/config/www` directory of your homeassistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
+I've added a sample lovelace alarm-panel card copied from the repository at https://github.com/GalaxyGateway/HA-Cards. I've customized it to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` file from the ha_cards folder into the `/config/www` directory of your homeassistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
 Add a reference to alarm-keypad-card.js in Lovelace. There’s two ways to do that:<br>
 1. Using UI:  go to settings (cog icon bottom left in sidebar menu), click on 'dashboards', click on top right 3 dots option then on Resources,
   bottom right 'add resource' option, in window, paste the url as '/local/alarm-keypad-card.js?id=1', select javascript module.
@@ -210,6 +223,30 @@ resources:
 ```
 *** NOTE *** :  Every time you update this file, you will need to increase the id=xx number in the url by 1 in order to force the browser to reload it.
 
+### Card options
+
+The card has a visual editor in Home Assistant. These options are not needed, but can be useful:
+
+| Option | Default | Use |
+|---|---|---|
+| `device` | | Name of the ESPHome device, for example `dscalarm`. The card then finds the action and the sensors itself, so you don't need to set `service`, `disp_line1` and so on. Anything you do set is used instead of what it finds |
+| `partition` | `1` | The partition of the keypad. It is used to find the sensors, and for keys without a partition in their own settings |
+| `sound` | `true` | Set to `false` to silence the beeps, for example on the dashboard of your phone |
+| `sound_volume` | `100` | Volume of the beeps in percent |
+| `sound_path` | | Only needed to use your own sounds: the folder with your `1_beep.mp3`, `2_beeps.mp3` and `3_beeps.mp3`, for example `/local`. Without it, the browser makes the beeps |
+| `vibration_duration` | `5` | Vibration in milliseconds when a key is pressed. `0` turns it off |
+| `scale` | `1` | Size of the card |
+| `button_left` | `false` | Set to `true` to put the function buttons A to D on the left of the number keys instead of the right (only for `alarm-keypad-card`) |
+| `confirm_A` to `confirm_H` | `false` | Ask for confirmation before a button sends its command (only for `alarm-keypad-card`) |
+| `hold_A` to `hold_D` | `true` | The button must be held for 2 seconds to send its command. Set it to `false` for a normal button. It is also off if only `confirm_` is set for the button (only for `alarm-keypad-card`) |
+| `hold_E` to `hold_H` | `false` | The same for the bottom row, for example for a panic button (only for `alarm-keypad-card`) |
+
+With `device`, a status icon gets its sensor from its label: `READY`, `ARMED`, `AWAY`, `STAY`, `TROUBLE`, `BYPASS`, `CHIME` or `AC`. If you use another label, set its sensor yourself, for example `sensor_A`. The labels only matter for `alarm-keypad-card`.
+
+A question mark instead of a status icon means that Home Assistant has no data for that sensor, usually because the ESP is offline.
+
+There is also a card that looks like a DSC keypad: `alarm-keypad-card-dsc.js`, with the type `custom:alarm-keypad-card-dsc`. Install it the same way. It only needs the name of the device, and its keys need no configuration. Like on a real keypad, the fire, alert, panic, stay, away, chime, reset and exit keys must be held for 2 seconds. A shorter press does nothing. Set `hold_stay`, `hold_away`, `hold_chime`, `hold_reset` or `hold_exit` to `false` to make one a normal key. The fire, alert and panic keys must always be held.
+
 ### Panel Card example
 	
 ![image](https://github.com/user-attachments/assets/c4036487-55e4-4710-a05e-575c4709c5d6)
@@ -221,6 +258,9 @@ resources:
 ```
 type: custom:alarm-keypad-card
 title: DSC Keypad
+#instead of the display lines, beep, service and sensors below, you can give only the device and the partition:
+#device: dscalarm
+#partition: 1
 disp_line1: sensor.dscalarm_ln1_1
 disp_line2: sensor.dscalarm_ln2_1
 service_type: esphome
@@ -254,15 +294,13 @@ style:
   "--buttontextcolordark": var(--primary-color)
   "--buttonhovercolordark": var(--outline-hover-color)
   "--buttonactivecolordark": var(--secondary-text-color)
-  "--sensorlabelcolordark": var(--accent-color));
   "--buttonfocuscolordark": var(--outline-color)
-  "--sensoroffcolordark": var(--disabled-text-color)
+  "--sensoroffcolordark": "#8a8a8a"
   "--bordercolordark": var(--disabled-color)
 
-  "--sensoroffcolorlight": var(--disabled-text-color)
+  "--sensoroffcolorlight": "#767676"
   "--lcdbgcolorlight": "#859c99"
   "--lcdtextcolorlight": "#222"
-  "--sensorlabelcolorlight": var(--accent-color));
   "--buttonbgcolorlight": var(--input-fill-color)
   "--buttontextcolorlight": var(--primary-color)
   "--buttonhovercolorlight": var(--outline-hover-color)
@@ -344,7 +382,7 @@ text_9: NIGHT
 text_star: SELECT
 text_pound: ENTER
 text_0: ""
-beep: binary_sensor.dscalarm_bp_1
+beep: sensor.dscalarm_bp_1
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -353,12 +391,18 @@ button_disabled_E: true
 button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
+#buttons A to D must be held for 2 seconds, unless you set this to false. For E to H it is off by default
+hold_A: true
+hold_B: true
+hold_C: true
+hold_D: true
+#hold_H: true
+#ask for confirmation with a pop-up instead (confirm_A to confirm_H). If a button has both, only the hold is used
+#confirm_H: true
 scale: 1
-left_buttons: false
+button_left: false
 view_bottom: true
-
-	
-```	
+```
 
 ## GPIO sensors on the ESP32
 
@@ -389,7 +433,7 @@ Command payload to set an alarm state: {"state":"&lt;alarmstate&gt;","partition"
 
 Sensor data will follow the HA MQTT discovery format. See here for details: https://www.home-assistant.io/docs/mqtt/discovery/
 
-If you prefer to use Arduino instead of ESPHome, I've also provided an Arduino example sketch in the mqtt_example folder.  Follow the instructions at the top of the file.
+The old Arduino MQTT example is retired: it was out of date, and ESPHome does the same with the settings above. You can still find the [last version](https://github.com/Dilbert66/esphome-dsckeybus/tree/1d5f9fa4414892d4aded9702d9f28310f0ee8e4b/Mqtt_Example) in the history, but it is no longer supported.
 	
 ## Wiring
 ### Mosfet level converter version - recommended
@@ -406,6 +450,17 @@ Thanks to utmba95 for the design suggestion and testing.
 
 
 Notes: Write access to the Keybus requires an NPN transistor and a resistor.  Most small signal NPN transistors should be suitable.
+
+### Ready-made boards
+
+You can send the gerber files of these boards to a PCB manufacturer:
+
+| Board | For |
+|---|---|
+| [DSC interface V2.2](PCB_Files/dsc_interface_pcb/README.md), mosfet version | ESP32-C3 Super Mini |
+| [Older boards](PCB_Files) | NodeMCU, Wemos D1 Mini, Wemos D1 R2, WT32-ETH01 |
+
+**V2.2 has not been built or tested yet.** We recommend that you wait with ordering it until it has been tested. If you build one anyway, **remove the JP1 shunt before you plug in a USB cable**, and read the [README of the board](PCB_Files/dsc_interface_pcb/README.md) first. It has the connections, the settings and the parts list.
 
 ## Optocoupler ground isolated version
 ![image](https://user-images.githubusercontent.com/7193213/193299293-5ac6c36c-e589-4857-8854-33118530fee5.png)

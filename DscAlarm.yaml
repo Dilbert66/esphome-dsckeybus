@@ -70,7 +70,7 @@ esp32:
 #copy the code to directory "my_components" in your main esphome directory   
 # see here for more info: https://esphome.io/components/external_components       
 external_components:
-  - source: github://Dilbert66/esphome-components@dev #uncomment to use github repository (dev branch selected)
+  - source: github://Dilbert66/esphome-components@main #uncomment to use github repository (dev branch selected)
   #- source:  my_components #uncomment to use local directory 
     components: [dsc_alarm_panel,web_keypad,mg_lib] 
     refresh: 10min
@@ -147,7 +147,7 @@ logger:
 api:
    encryption:
     key: !secret encryption_key
-    custom_services: true
+   custom_services: true
     
     
 #to use mqtt disable the api: section above. This enables you to use esphome with 
@@ -462,10 +462,10 @@ button:
  #   device_class: window
  #   on_press:       #pin high=on(open), pin low=off(closed)
  #     - lambda: |-
- #         $panelId->setZoneFault(17,1);  #set zone 17 as open
+ #         $panelId->set_zone_fault(17,1);  #set zone 17 as open
  #   on_release:
  #     - lambda: |-
- #         $panelId->setZoneFault(17,0);  #set zone 17 as closed
+ #         $panelId->set_zone_fault(17,0);  #set zone 17 as closed
  
 
 

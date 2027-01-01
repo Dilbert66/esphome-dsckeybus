@@ -1,5 +1,8 @@
 type: custom:alarm-keypad-card
 title: DSC Keypad
+#instead of the display lines, beep, service and sensors below, you can give only the device and the partition:
+#device: dscalarm
+#partition: 1
 disp_line1: sensor.dscalarm_line1_partition_1
 disp_line2: sensor.dscalarm_line2_partition_1
 service_type: esphome
@@ -8,8 +11,8 @@ status_A: READY
 status_B: ARMED
 status_C: TROUBLE
 status_D: AC
-sensor_A: binary_sensor.dscalarm_ready_partition_1
-sensor_B: binary_sensor.dscalarm_armed_partition_1
+sensor_A: binary_sensor.dscalarm_ready
+sensor_B: binary_sensor.dscalarm_armed
 sensor_C: binary_sensor.dscalarm_trouble_status
 sensor_D: binary_sensor.dscalarm_ac_status
 status_A_off_icon: mdi:circle-off-outline
@@ -31,15 +34,13 @@ style:
   "--buttontextcolordark": var(--primary-color)
   "--buttonhovercolordark": var(--outline-hover-color)
   "--buttonactivecolordark": var(--secondary-text-color)
-  "--sensorlabelcolordark": var(--accent-color)
   "--buttonfocuscolordark": var(--outline-color)
-  "--sensoroffcolordark": var(--disabled-text-color)
+  "--sensoroffcolordark": "#8a8a8a"
   "--bordercolordark": var(--disabled-color)
 
-  "--sensoroffcolorlight": var(--disabled-text-color)
+  "--sensoroffcolorlight": "#767676"
   "--lcdbgcolorlight": "#859c99"
   "--lcdtextcolorlight": "#222"
-  "--sensorlabelcolorlight": var(--accent-color)
   "--buttonbgcolorlight": var(--input-fill-color)
   "--buttontextcolorlight": var(--primary-color)
   "--buttonhovercolorlight": var(--outline-hover-color)
@@ -121,7 +122,7 @@ text_9: NIGHT
 text_star: SELECT
 text_pound: ENTER
 text_0: ""
-beep: binary_sensor.dscalarm_beeps_partition_1
+beep: sensor.dscalarm_beeps_partition_1
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -130,6 +131,14 @@ button_disabled_E: true
 button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
+#buttons A to D must be held for 2 seconds, unless you set this to false. For E to H it is off by default
+hold_A: true
+hold_B: true
+hold_C: true
+hold_D: true
+#hold_H: true
+#ask for confirmation with a pop-up instead (confirm_A to confirm_H). If a button has both, only the hold is used
+#confirm_H: true
 scale: 1
 button_left: false
 view_bottom: true
@@ -172,64 +181,62 @@ button_E: ""
 button_F: <
 button_G: ">"
 button_H: ""
+# The topic is the name of your ESPHome device followed by /alarm/set.
+# Keep the partition number out of quotes, or the default partition is used.
 cmd_A:
-  topic: DSC/Set
-  payload: '{"keys":"/S","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"S","partition":1}'
 cmd_B:
-  topic: DSC/Set
-  payload: '{"keys":"/W","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"W","partition":1}'
 cmd_C:
-  topic: DSC/Set
-  payload: '{"keys":"1234","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"N","partition":1}'
 cmd_D:
-  topic: DSC/Set
-  payload: '{"keys":"/1N","partition":"1"}'
-cmd_E:
-  keys: null
-cmd_H:
-  keys: null
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"C","partition":1}'
 cmd_F:
-  topic: DSC/Set
-  payload: '{"keys":"<","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"<","partition":1}'
 cmd_G:
-  topic: DSC/Set
-  payload: '{"keys":">","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":">","partition":1}'
 key_0:
-  topic: DSC/Set
-  payload: '{"keys":"0","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"0","partition":1}'
 key_1:
-  topic: DSC/Set
-  payload: '{"keys":"1","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"1","partition":1}'
 key_2:
-  topic: DSC/Set
-  payload: '{"keys":"2","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"2","partition":1}'
 key_3:
-  topic: DSC/Set
-  payload: '{"keys":"3","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"3","partition":1}'
 key_4:
-  topic: DSC/Set
-  payload: '{"keys":"4","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"4","partition":1}'
 key_5:
-  topic: DSC/Set
-  payload: '{"keys":"5","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"5","partition":1}'
 key_6:
-  topic: DSC/Set
-  payload: '{"keys":"6","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"6","partition":1}'
 key_7:
-  topic: DSC/Set
-  payload: '{"keys":"7","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"7","partition":1}'
 key_8:
-  topic: DSC/Set
-  payload: '{"keys":"8","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"8","partition":1}'
 key_9:
-  topic: DSC/Set
-  payload: '{"keys":"9","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"9","partition":1}'
 key_star:
-  topic: DSC/Set
-  payload: '{"keys":"*","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"*","partition":1}'
 key_pound:
-  topic: DSC/Set
-  payload: '{"keys":"#","partition":"1"}'
+  topic: dscalarm/alarm/set
+  payload: '{"keys":"#","partition":1}'
 button_disabled_A: false
 button_disabled_B: false
 button_disabled_C: false
@@ -238,10 +245,17 @@ button_disabled_E: true
 button_disabled_F: false
 button_disabled_G: false
 button_disabled_H: true
+#buttons A to D must be held for 2 seconds, unless you set this to false. For E to H it is off by default
+hold_A: true
+hold_B: true
+hold_C: true
+hold_D: true
+#hold_H: true
+#ask for confirmation with a pop-up instead (confirm_A to confirm_H). If a button has both, only the hold is used
+#confirm_H: true
 view_bottom: true
 scale: 1
 view_status_2: false
-view_bottom: true
 button_left: false
 vibration_duration: 5
 
