@@ -457,10 +457,10 @@ You can send the gerber files of these boards to a PCB manufacturer:
 
 | Board | For |
 |---|---|
-| [DSC interface V2.2](PCB_Files/dsc_interface_pcb/README.md), mosfet version | ESP32-C3 Super Mini |
+| [DSC interface V2.3](PCB_Files/dsc_interface_pcb/README.md), mosfet version | ESP32-C3 Super Mini |
 | [Older boards](PCB_Files) | NodeMCU, Wemos D1 Mini, Wemos D1 R2, WT32-ETH01 |
 
-**V2.2 has not been built or tested yet.** We recommend that you wait with ordering it until it has been tested. If you build one anyway, **remove the JP1 shunt before you plug in a USB cable**, and read the [README of the board](PCB_Files/dsc_interface_pcb/README.md) first. It has the connections, the settings and the parts list.
+**V2.3 has not been built or tested yet.** We recommend that you wait with ordering it until it has been tested. If you build one anyway, **remove the JP1 shunt before you plug in a USB cable**, and read the [README of the board](PCB_Files/dsc_interface_pcb/README.md) first. It has the connections, the settings and the parts list.
 
 ## Optocoupler ground isolated version
 ![image](https://user-images.githubusercontent.com/7193213/193299293-5ac6c36c-e589-4857-8854-33118530fee5.png)

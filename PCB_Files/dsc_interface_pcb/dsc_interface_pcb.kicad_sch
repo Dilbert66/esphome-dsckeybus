@@ -2871,7 +2871,7 @@
 		)
 		(uuid "0f30340c-d426-46e0-9b71-6134398cfa9a")
 	)
-	(text "Notes:\n1. R1 and R2 can be omitted, as the ESP32 GPIO pins are set to input_pullup.\n2. Q1 and Q2 can be other low power N-channel MOSFETs. Check the pin order, as some are reversed, such as the BS170.\n3. Yellow and green need no pull-ups on this board, as the panel already has 10k pull-ups on both."
+	(text "Notes:\n1. R1 and R2 can be omitted, as the ESP32 GPIO pins are set to input_pullup.\n2. Q1 and Q2 can be other low power N-channel MOSFETs. Check the pin order, as some are reversed, such as the BS170.\n    The TN2106N3-G fits directly and turns on at a lower voltage (2V max), which suits 3.3V better than the 2N7000 (3V max).\n3. Yellow and green need no pull-ups on this board, as the panel already has 10k pull-ups on both."
 		(exclude_from_sim no)
 		(at 82.55 97.79 0)
 		(effects
@@ -6224,7 +6224,7 @@
 	)
 	(text "Power supply: panel 12V to ESP 5V"
 		(exclude_from_sim no)
-		(at 30.48 121.920 0)
+		(at 30.48 119.380 0)
 		(effects
 			(font
 				(size 1.6 1.6)
@@ -6243,9 +6243,9 @@
 		)
 		(uuid "0b668475-ddf0-4108-9cce-2e190e7a8d46")
 	)
-	(text "Remove JP1 before plugging in USB: the ESP 5V pin is usually wired straight to USB 5V.\nD1 stops USB feeding U2, but does not stop the panel supply reaching the USB port.\nJP1 pin 1 can be used as a 5V source (about 4.7V after D1). It is marked 5V on the board, pin 2 is marked ESP.\nU2 alternative: Recom R-78E5.0-1.0 (same pins and size). Keep F1 at 250mA.\nU2 alternative: Mornsun K7805-500R3 (through-hole version, not the SMD K7805JT). Needs C1 and C2 fitted (low ESR, C1 rated 50V)."
+	(text "Remove JP1 before plugging in USB: the ESP 5V pin is usually wired straight to USB 5V.\nD1 stops USB feeding U2, but does not stop the panel supply reaching the USB port.\nFit D2: it also protects the supply if red and black are swapped, by tripping F1.\nJP1 pin 1 can be used as a 5V source (about 4.7V after D1). It is marked 5V on the board, pin 2 is marked ESP.\nU2 alternative: Recom R-78E5.0-1.0 (same pins and size). Keep F1 at 250mA.\nU2 alternative: Mornsun K7805-500R3 (through-hole version, not the SMD K7805JT). Needs C1 and C2 fitted (low ESR, C1 rated 50V)."
 		(exclude_from_sim no)
-		(at 30.48 126.365 0)
+		(at 30.48 123.825 0)
 		(effects
 			(font
 				(size 1.27 1.27)

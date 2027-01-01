@@ -1,8 +1,8 @@
-# DSC interface, MOSFET version (V2.2)
+# DSC interface, MOSFET version (V2.3)
 
 Interface board between a DSC PowerSeries Keybus and an ESP32-C3 Super Mini.
 
-**V2.2 has not been built or tested yet.** Only the design files have been checked. We recommend that you wait with ordering this board until it has been tested. If you build one anyway, check it carefully before you connect it to your panel.
+**V2.3 has not been built or tested yet.** Only the design files have been checked. We recommend that you wait with ordering this board until it has been tested. If you build one anyway, check it carefully before you connect it to your panel.
 
 ![Board](pcb.png)
 
@@ -59,7 +59,7 @@ The power supply at the bottom makes 5V for the ESP32 from the red wire. JP1 con
 | J2 | 4 pin 2.54mm header (optional) |
 | F1 | Bel 0ZRE0025FF, 250mA hold resettable fuse |
 | D1 | 1N5817 |
-| D2 | P6KE18A (unidirectional, not P6KE18CA). Surge protection, can be left out |
+| D2 | P6KE18A (unidirectional, not P6KE18CA). Recommended. Protects against surges, and protects the supply if red and black are swapped, by tripping F1 |
 | C1 | 10uF 35V electrolytic, 5mm diameter, 2mm lead spacing |
 | C2 | 22uF 16V electrolytic, 5mm diameter, 2mm lead spacing |
 | U2 | Recom R-78E5.0-0.5 |
@@ -71,7 +71,7 @@ U2 alternatives:
 
 Notes:
 - R1 and R2 can be omitted, as the ESP32 GPIO pins are set to input_pullup.
-- Q1 and Q2 can be other low power N-channel MOSFETs. Check the pin order, as some are reversed, such as the BS170.
+- Q1 and Q2 can be other low power N-channel MOSFETs. Check the pin order, as some are reversed, such as the BS170. The TN2106N3-G fits directly and turns on at a lower voltage (2V max), which suits 3.3V better than the 2N7000 (3V max).
 - Yellow and green need no pull-ups on this board, as the panel already has them.
 
 ## Files
@@ -79,6 +79,10 @@ Notes:
 - `dsc_interface_pcb.kicad_pro`, `.kicad_sch`, `.kicad_pcb`: KiCad 10 project
 - `schematic.pdf`, `schematic.png`: schematic
 - `gerbers.zip`: gerber and drill files to send to a PCB manufacturer
+
+## Changes in V2.3
+
+- Added a ground plane on both sides, except around the WiFi antenna
 
 ## Changes in V2.2
 
