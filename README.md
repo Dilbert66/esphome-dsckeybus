@@ -12,6 +12,14 @@ For the older DSC Classic panels (PC1500, PC1550, PC2550 and PC3000), use [espho
 
 Using a heavily modified DSC keybus interface library from https://github.com/taligentx/dscKeybusInterface, it provides full read and write control of the alarm system. The idea and yaml code is based on the DIY example at: https://github.com/Margriko/Paradox-ESPHome.
 
+## New board design
+
+There is a new board for this project: the **[DSC interface V2.3](PCB_Files/dsc_interface_pcb/README.md)**. It connects an ESP32-C3 Super Mini to the Keybus, and can power it from the 12V of the panel, so you don't need a separate power supply. All parts are through-hole.
+
+The [README of the board](PCB_Files/dsc_interface_pcb/README.md) has the schematic, the parts list and the gerber files. The other boards are listed in [Ready-made boards](#ready-made-boards).
+
+**It has not been built or tested yet**, so we recommend that you wait with ordering it.
+
 ## Optional add-ons
 
 These work with this project and are in my [esphome-components](https://github.com/Dilbert66/esphome-components) repository:
