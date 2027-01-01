@@ -7,7 +7,7 @@ end_code = 9999
 
 sensor_id="msg_1" # object_id or name of text_sensor field with id: msg_1 
 device_address="dscalarm.local"  #http address of esp device
-passkey=""xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=" # secret api key
+passkey="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=" # secret api key
 
 delay = 0
 user_data = []
