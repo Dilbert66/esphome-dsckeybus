@@ -74,7 +74,7 @@ async def maintask():
             if not await wait_for_data():
                 print("no data, retrying")
                 start_code = start_code - 1
-                pass
+                continue
             x=user_data.pop(0)                
             print(x)
             # Log code and result to a file
