@@ -50,14 +50,14 @@ The following services are published to home assistant for use in various script
 	alarm_trigger_panic: Trigger a panic alarm.
         alarm_trigger_fire: Trigger a fire alarm.
 	alarm_keypress_partition: Sends a string of characters to the alarm system to the selected partition
-        set_zone_fault: Triggers a open/close on one of the zone emulator virtual zones
-	set_panel_time: Set the time on your panel. For the esp32 on. Automatically syncs the time with an nntp server.
+        set_zone_fault: Triggers an open/close on one of the zone emulator virtual zones
+	set_panel_time: Set the time on your panel. For the esp32 on. Automatically syncs the time with an ntp server.
 	set_panel_time_manual: Set the time on your panel directly.
     
     
 These are similar services to those provided by the Envisalink Home Assistant integration (which requires a more expensive Envisalink interface board to be installed in your alarm system panel). See: https://www.home-assistant.io/integrations/envisalink/
 
-A new feature of the firmware is the ability to emulate multiple PC5108 zone adapaters to give you up to 64 zones if your system supports it. Example configuration to add emulation of zones 17-24 in the dscalarm.yaml file.  
+A new feature of the firmware is the ability to emulate multiple PC5108 zone adapters to give you up to 64 zones if your system supports it. Example configuration to add emulation of zones 17-24 in the dscalarm.yaml file.  
 
 Example config: 
 ```
@@ -77,7 +77,7 @@ zone is 2 digit zone number and fault is 0 or 1 where 1 sets a zone as open and 
 
 Relay module support is also added.   This will give your panel the ability to trigger an event on any PGM channel output.  See the yaml file for an example configuration.  An example output for pgm 1 will show in home assistant as <systemname> PGM 1. You can add more fields in the yaml config file.
 
-This version now also adds the ability to display the low battery warning status of any wireless zones.  These will be showng in the "zone status" field of the yaml.   Also in that field, you will see the alarm status, open and bypass statuses of any zones
+This version now also adds the ability to display the low battery warning status of any wireless zones.  These will be shown in the "zone status" field of the yaml.   Also in that field, you will see the alarm status, open and bypass statuses of any zones.
 The display format for a low battery is BL:zz and alarm status will be shown as AL:zz  where zz is the zone number.  Bypass is BY:xx and open is OP:xx.
 
 I've also added a custom alarm panel card with new  functions from the library that provides similar functions as available from an LCD keypad.  This includes the display menus and the ability to fully program your system using full text display of all fields.
@@ -85,7 +85,7 @@ I've also added a custom alarm panel card with new  functions from the library t
 ## Example in Home Assistant
 ![Image of HASS example](https://github.com/Dilbert66/esphome-dsckeybus/blob/master/dsckeybusinterface.png)
 
-The returned statuses for Home Assistant are: armed_away, armed_home, armed_night, pending, disarmed,triggered and unavailable.  
+The returned statuses for Home Assistant are: armed_away, armed_home, armed_night, pending, disarmed, triggered and unavailable.  
 
 	
 Sample Home Assistant Template Alarm Control Panel configuration with simple services (defaults to partition 1).
@@ -108,7 +108,7 @@ alarm_control_panel:
         arm_night:
            action: esphome.dscalarm_alarm_arm_night
             data_template:
-              code: '{{code}}' #if you didnt set it in the yaml, then send the code here
+              code: '{{code}}' #if you didn't set it in the yaml, then send the code here
           
         disarm:
            action: esphome.dscalarm_alarm_disarm
@@ -217,8 +217,8 @@ alarm_control_panel:
 ```	 
 
 ## Custom Alarm Panel Card
-I've added a sample lovelace alarm-panel card, customized to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` file from the ha_cards folder into the `/config/www` directory of your homeassistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
-Add a reference to alarm-keypad-card.js in Lovelace. There’s two ways to do that:<br>
+I've added a sample lovelace alarm-panel card, customized to work with this ESP library's services.   I've also added two new text fields that will be used by the card to display the panel prompts the same way a real keypad does. To configure the card, just place the `alarm-keypad-card.js` file from the ha_cards folder into the `/config/www` directory of your Home Assistant installation and add a new resource in your lovelace configuration pointing to `/local/alarm-keypad-card.js`. <br>
+Add a reference to alarm-keypad-card.js in Lovelace. There are two ways to do that:<br>
 1. Using UI:  go to settings (cog icon bottom left in sidebar menu), click on 'dashboards', click on top right 3 dots option then on Resources,
   bottom right 'add resource' option, in window, paste the url as '/local/alarm-keypad-card.js?id=1', select javascript module.
 
@@ -429,7 +429,7 @@ The DSC component keeps reading the panel while the ESP32 writes to its flash, f
 The ESP8266 and RP2040 don't need this.
 
 ## MQTT Support
-If you would like to use MQTT communications with Homeassistant or alternatively use ESPHOME with other platforms that can support MQTT, you can modify the configuration to use the MQTT protocol instead of the native HA API integration.  This simply involves the addtion of an mqtt: configuration section in the yaml and to remove the api: section.   Please see the ESPHOME MQTT documentation more details: https://esphome.io/components/mqtt.html .  For an example on how to configure the alarm-panel-card to use MQTT services, please see the lovelace.yaml file.  
+If you would like to use MQTT communications with Homeassistant or alternatively use ESPHOME with other platforms that can support MQTT, you can modify the configuration to use the MQTT protocol instead of the native HA API integration.  This simply involves the addition of an mqtt: configuration section in the yaml and to remove the api: section.   Please see the ESPHOME MQTT documentation for more details: https://esphome.io/components/mqtt.html .  For an example on how to configure the alarm-panel-card to use MQTT services, please see the lovelace.yaml file.  
 
 Command topic is "&lt;yoursystemnameinesphome&gt;/alarm/set"
 	
@@ -450,7 +450,7 @@ The old Arduino MQTT example is retired: it was out of date, and ESPHome does th
 
 
 Notes: You need to set dscreadpin = dscwritepin in the yaml config.  eg: dscwritepin: 21, dscreadpin: 21, dscclockpin: 22
-This version uses a bidrectional read/write configuration for the green line. The yellow line is read only.
+This version uses a bidirectional read/write configuration for the green line. The yellow line is read only.
 Thanks to utmba95 for the design suggestion and testing.
 
 ### Resistor divider version	
